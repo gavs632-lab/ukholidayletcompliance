@@ -2,6 +2,7 @@ import type { Config } from "@netlify/functions";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { operationRecords } from "../../db/schema.js";
+import { normaliseExpense } from '../../expense-ledger.mjs';
 import { workspaceOwner } from '../lib/workspace-owner.mjs';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -29,8 +30,10 @@ export default async (req: Request) => {
 
     if (req.method === "POST") {
       const body = await req.json() as Record<string, unknown>;
-      const allowed = ["cleaners", "maintenance", "issues", "inventory", "renewals", "contractors", "multifuel"];
-      if (!body.propertyId || !body.title || !allowed.includes(String(body.category))) return json({ error: "Invalid record" }, 422);
+      const allowed = ["cleaners", "maintenance", "issues", "inventory", "renewals", "contractors", "multifuel", "expenses"];
+      if (!body.propertyId || !body.title || typeof body.category !== 'string' || !allowed.includes(body.category)) return json({ error: "Invalid record" }, 422);
+      const expense = body.category === "expenses" ? normaliseExpense(body.title, body.details) : null;
+      if (body.category === "expenses" && !expense) return json({ error: "Enter a description, valid date, category and positive GBP amount (up to two decimal places)." }, 422);
       if (body.category === "multifuel") {
         const details = body.details as Record<string, unknown> | undefined;
         const validDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
@@ -39,9 +42,9 @@ export default async (req: Request) => {
       }
       const [record] = await db.insert(operationRecords).values({
         id: crypto.randomUUID(), ownerKey, propertyId: String(body.propertyId).slice(0, 80),
-        category: String(body.category), title: String(body.title).slice(0, 180),
-        dueDate: body.dueDate ? String(body.dueDate).slice(0, 10) : null,
-        details: typeof body.details === "object" && body.details ? body.details as Record<string, string> : {},
+        category: body.category, title: expense?.title ?? String(body.title).slice(0, 180),
+        dueDate: !expense && body.dueDate ? String(body.dueDate).slice(0, 10) : null,
+        details: expense?.details ?? (typeof body.details === "object" && body.details ? body.details as Record<string, string> : {}),
       }).returning(publicColumns);
       return json(record, 201);
     }
