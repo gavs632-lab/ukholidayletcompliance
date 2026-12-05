@@ -1,8 +1,15 @@
 (() => {
   const params = new URLSearchParams(location.search);
   const installedLaunch = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const reportVisit = /(?:confirmation_token|recovery_token)=/.test(location.hash) || ['#checker', '#checker-account'].includes(location.hash);
-  if (!reportVisit && ((installedLaunch && !params.has('about')) || params.has('paid'))) {
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const accountVisit = fragment.has('confirmation_token') || fragment.has('recovery_token') || location.hash === '#checker-account';
+  const homepage = document.body.hasAttribute('data-homepage');
+  if (homepage && accountVisit) {
+    location.replace('/landing.html' + location.search + location.hash);
+    return;
+  }
+  const reportVisit = accountVisit || (!homepage && location.hash === '#checker');
+  if (!reportVisit && ((installedLaunch && !params.has('about') && (!homepage || !location.hash)) || params.has('paid'))) {
     location.replace('/app' + location.search + location.hash);
     return;
   }
