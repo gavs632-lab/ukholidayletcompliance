@@ -33,6 +33,7 @@
   <script src="/share.js" defer></script>
   <link rel="stylesheet" href="/field-book.css">
   <script type="module" src="/renewal-reminders.mjs"></script>
+  <script type="module" src="/renewal-calculator.mjs"></script>
 </head>
 <body class="field-book">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -109,6 +110,7 @@
       <p class="eyebrow">RENEWALS &amp; CHANGEOVER REMINDERS</p>
       <h2 id="reminders-title">Keep upcoming checks on your radar.</h2>
       <p class="section-intro">Add a due date for a safety check, service or seasonal turnover. Download a calendar event to import into your calendar app and confirm its alert settings.</p>
+      <a class="text-link" href="#renewal-calculator">Need a due date? Calculate a renewal schedule <span aria-hidden="true">↓</span></a>
       <div class="reminders-grid">
         <form class="checker-panel" id="reminder-form">
           <p class="eyebrow">ADD A REMINDER</p>
@@ -127,6 +129,29 @@
           <noscript><p>Reminders require JavaScript.</p></noscript>
         </div>
       </div>
+    </section>
+    <section class="wrap section" id="renewal-calculator" aria-labelledby="renewal-calculator-title">
+      <p class="eyebrow">FREE TOOL / RENEWAL PLANNING</p>
+      <h2 id="renewal-calculator-title">Build a renewal schedule.</h2>
+      <p class="section-intro">Enter the last check or issue date and the interval shown on your report, certificate or policy. Fill in only the rows you need. If your record already gives a due date, <a href="#reminders">use that date for a reminder</a> instead.</p>
+      <form class="checker-panel" id="renewal-calculator-form" hidden>
+        <div class="checker-grid">
+          <label>Property name (optional)<input name="property" maxlength="120" placeholder="e.g. Harbour View Cottage"></label>
+          <label>Calendar alert<select name="lead"><option value="14">14 days before</option><option value="30" selected>30 days before</option><option value="60">60 days before</option></select></label>
+        </div>
+        <div id="renewal-calculator-fields"></div>
+        <p class="fine-print" id="renewal-calculator-status" role="status"></p>
+        <button class="button" type="submit">Calculate due dates <span aria-hidden="true">→</span></button>
+      </form>
+      <section class="checker-panel renewal-schedule" id="renewal-calculator-result" aria-labelledby="renewal-schedule-title" hidden>
+        <p class="eyebrow">YOUR CALCULATED DATES</p>
+        <h3 id="renewal-schedule-title" tabindex="-1">Renewal schedule</h3>
+        <p class="renewal-schedule-note">These dates are calculated from the intervals you entered, not statutory deadlines or proof of compliance. Follow any earlier date or special conditions in your records. This schedule is not saved.</p>
+        <ul class="audit-renewals" id="renewal-schedule-list"></ul>
+        <p class="fine-print renewal-calendar-note">Import the downloaded files into your calendar and check that alerts are enabled.</p>
+        <button class="print-button" id="renewal-schedule-print" type="button">Print / Save as PDF</button>
+      </section>
+      <noscript><p>The renewal calculator requires JavaScript.</p></noscript>
     </section>
     <section class="inside wrap section" id="inside" aria-labelledby="inside-title">
       <div><p class="eyebrow">01 / LESS SCATTERED, MORE SORTED</p><h2 id="inside-title">A working record.<br>Not another pile of paperwork.</h2><p class="section-intro">Built around the practical jobs of looking after a holiday let, whether you manage one cottage or a growing portfolio.</p></div>
