@@ -1,6 +1,6 @@
-const CACHE = 'aegislet-v24';
+const CACHE = 'aegislet-v25';
 const CORE = ['/checker.js', '/checker.css', '/compliance-rules.mjs', '/site-language.js', '/language-options.mjs', '/site-language.css', '/', '/app', '/index.html', '/landing.html', '/privacy.html', '/launch.css', '/launch.js', '/share.js', '/install-guide.css', '/install-guide.js', '/photos.js', '/photos.css', '/manifest.webmanifest', '/icon.svg', '/icon-maskable.svg', '/icon-180.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png'];
-CORE.push('/field-book.css', '/renewal-reminders.mjs', '/changeover-host.js', '/workspace-sync.js');
+CORE.push('/field-book.css', '/renewal-reminders.mjs', '/renewal-calculator.mjs', '/changeover-host.js', '/workspace-sync.js');
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith('staycomply-') || key.startsWith('aegislet-')) && key !== CACHE).map(key => caches.delete(key))))));
 self.addEventListener('fetch', event => {

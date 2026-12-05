@@ -32,8 +32,15 @@
 .audit-extras { margin-block:16px; padding:16px; border:1px solid var(--line); border-radius:8px; }
 .audit-extras summary { font-weight:700; cursor:pointer; }
 .audit-extras > label { margin-block:16px; }
+.audit-date-calculator { margin-top:20px; padding:16px; background:var(--paper); border-left:3px solid var(--copper); }
+.audit-date-calculator .print-button { margin-top:16px; }
+.audit-date-calculator [role="status"] { margin-bottom:0; }
+.audit-date-calculator [role="status"]:empty { margin-top:0; }
+.audit-calendar-controls label { max-width:220px; }
 .audit-renewals { list-style:none; padding:0; }
 .audit-renewals li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding-block:8px; border-bottom:1px solid var(--line); }
+.audit-renewal-status { margin-inline-start:8px; }
+@media print { .audit-calendar-controls { display:none; } }
 .checker-limitations { padding:20px; background:var(--paper); border-left:3px solid var(--navy); }
 .checker-limitations p { font-size:13px; line-height:1.8; margin:8px 0 0; }
 .saved-report { padding:18px 0; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:space-between; }

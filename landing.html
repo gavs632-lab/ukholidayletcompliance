@@ -85,7 +85,22 @@
           <summary>Add property-specific checks and renewal dates (optional)</summary>
           <label>Property name<input name="propertyName" maxlength="120" placeholder="e.g. Harbour View Cottage"></label>
           <fieldset class="evidence-question"><legend>Which features apply?</legend><div class="evidence-options" id="audit-features"></div></fieldset>
-          <fieldset class="evidence-question"><legend>Next dates from your records</legend><p>Use dates from your reports, review plans or policies. Leave a date blank if you still need to confirm it; the checker does not guess renewal intervals.</p><div class="checker-grid" id="audit-dates"></div></fieldset>
+          <fieldset class="evidence-question">
+            <legend>Next dates from your records</legend>
+            <p>Use due dates from your reports, review plans or policies. Leave any date you still need to confirm blank.</p>
+            <div class="checker-grid" id="audit-dates"></div>
+            <details class="audit-date-calculator" id="audit-date-calculator">
+              <summary>Calculate from a last check or issue date</summary>
+              <p>Use the interval in your own records. The calculated date is for planning, not a verified deadline. If your records specify a different due date, use that date instead.</p>
+              <div class="checker-grid">
+                <label>Check or renewal item<select id="audit-calculator-item"></select></label>
+                <label>Last check or issue date<input type="date" id="audit-calculator-start"></label>
+                <label>Interval (whole months)<input type="text" inputmode="numeric" maxlength="4" id="audit-calculator-months" placeholder="e.g. 12"></label>
+              </div>
+              <button class="print-button" id="audit-calculator-apply" type="button">Use calculated date</button>
+              <p class="fine-print" id="audit-calculator-status" role="status"></p>
+            </details>
+          </fieldset>
         </details>
         <p class="fine-print" id="evidence-status" role="status"></p>
         <div class="actions"><button class="button" type="submit">Show my free results <span aria-hidden="true">→</span></button><button class="text-link" type="button" id="checker-back">Edit property details</button></div>
@@ -93,7 +108,15 @@
       <section id="checker-results" class="checker-panel" aria-labelledby="report-title" hidden>
         <p class="eyebrow">YOUR FREE REPORT / BASED ON YOUR ANSWERS</p><h3 id="report-title" tabindex="-1">Your evidence review</h3><p id="report-summary"></p><p id="report-meta" class="fine-print"></p><div id="report-items"></div>
         <section class="report-item" id="report-features" hidden aria-labelledby="report-features-title"><h4 id="report-features-title">Property-specific follow-ups</h4><ul id="report-feature-list"></ul></section>
-        <section class="report-item" id="report-renewals" hidden aria-labelledby="report-renewals-title"><h4 id="report-renewals-title">Your renewal schedule</h4><p>These dates come from your answers and have not been verified. Calendar files include a 30-day alert; import them into your calendar and check its notification settings.</p><ul class="audit-renewals" id="report-renewal-list"></ul></section>
+        <section class="report-item" id="report-renewals" hidden aria-labelledby="report-renewals-title">
+          <h4 id="report-renewals-title">Your renewal schedule</h4>
+          <p>These dates come from your answers and have not been verified.</p>
+          <div class="audit-calendar-controls">
+            <label>Calendar alert<select id="audit-calendar-lead"><option value="14">14 days before</option><option value="30" selected>30 days before</option><option value="60">60 days before</option></select></label>
+            <p class="fine-print">Choose an alert before downloading, then import the file into your calendar and check its notification settings.</p>
+          </div>
+          <ul class="audit-renewals" id="report-renewal-list"></ul>
+        </section>
         <aside class="checker-limitations"><strong>A starting point, not a compliance certificate.</strong><p>No documents, expiry dates or official registers have been verified. “Reported held” is your answer, not a pass. Local conditions, planning, registration, EPC applicability, water safety, insurance and other duties may also apply. Confirm the requirements with your council and qualified professionals. Check official guidance for updates.</p></aside>
         <div class="actions"><button class="button" id="save-report" type="button">Create an account to save my report</button><button class="text-link" id="checker-restart" type="button">Review my answers</button><button class="print-button" type="button" data-print-checklist>Print / Save PDF summary</button></div><p id="save-status" role="status"></p>
       </section>

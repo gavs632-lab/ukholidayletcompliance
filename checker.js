@@ -1,5 +1,6 @@
 import { nations, propertyTypes, requirements, makeReport, validateProfile, reviewTopics, renewalTopics } from './compliance-rules.mjs';
-import { downloadCalendar } from './renewal-reminders.mjs';
+import { daysUntil, downloadCalendar } from './renewal-reminders.mjs';
+import { calculateRenewalDate } from './renewal-calculator.mjs';
 
 const $=id=>document.getElementById(id);
 const draftKey='staycomply-checker-draft-v1';
@@ -22,11 +23,33 @@ function auditField(name,label,type){
 }
 $('audit-features').append(...Object.entries(reviewTopics).map(([key,{label}])=>auditField(`feature-${key}`,label,'checkbox')));
 $('audit-dates').append(...Object.entries(renewalTopics).map(([key,label])=>auditField(`date-${key}`,label,'date')));
+const calculatorItem=$('audit-calculator-item');
+const calculatorStart=$('audit-calculator-start');
+const calculatorMonths=$('audit-calculator-months');
+const calculatorStatus=$('audit-calculator-status');
+calculatorItem.append(...Object.entries(renewalTopics).map(([key,label])=>{
+  const option=text('option',label);option.value=key;return option;
+}));
+$('audit-date-calculator').addEventListener('input',()=>{calculatorStatus.textContent='';});
+$('audit-calculator-apply').addEventListener('click',()=>{
+  const months=calculatorMonths.value.trim();
+  const dueDate=/^\d+$/.test(months)?calculateRenewalDate(calculatorStart.value,Number(months)):null;
+  if(!dueDate){
+    calculatorStatus.textContent='Enter a valid last check or issue date and an interval from 1 to 1,200 whole months.';
+    (!calculatorStart.value?calculatorStart:calculatorMonths).focus();
+    return;
+  }
+  const key=calculatorItem.value;
+  evidenceForm.elements.namedItem(`date-${key}`).value=dueDate;
+  calculatorStatus.textContent=`${renewalTopics[key]} date set to ${dateFormat.format(new Date(dueDate))}. You can edit it above.`;
+});
 function restoreDetails(review){
   const details=reportDetails(review);
   evidenceForm.elements.namedItem('propertyName').value=details?.propertyName||'';
   for(const key of Object.keys(reviewTopics))evidenceForm.elements.namedItem(`feature-${key}`).checked=details?.features[key]===true;
   for(const key of Object.keys(renewalTopics))evidenceForm.elements.namedItem(`date-${key}`).value=details?.dates[key]||'';
+  $('audit-date-calculator').open=false;
+  calculatorItem.selectedIndex=0;calculatorStart.value='';calculatorMonths.value='';calculatorStatus.textContent='';
   $('audit-extras').open=Boolean(review?.propertyName||review?.features.length||review?.renewals.length);
 }
 async function api(path,body,method=body?'POST':'GET'){
@@ -62,12 +85,16 @@ function drawReview(review){
     const row=text('li','');row.append(text('strong',label+': '),document.createTextNode(action));return row;
   }));
   $('report-renewals').hidden=!renewals.length;
+  const calendarLead=$('audit-calendar-lead');
+  calendarLead.value='30';
   $('report-renewal-list').replaceChildren(...renewals.map(({title,dueDate})=>{
     const row=text('li','');const date=text('time',dateFormat.format(new Date(dueDate)));date.dateTime=dueDate;
     const description=text('span',`${title} · `);description.append(date);
+    const remaining=daysUntil(dueDate);
+    if(remaining<=0)description.append(text('span',remaining<0?'Past due date':'Due today','report-status audit-renewal-status'));
     const button=text('button','Download .ics','print-button');button.type='button';button.setAttribute('aria-label',`Download calendar reminder for ${title}`);
     const id=crypto.randomUUID();
-    button.addEventListener('click',()=>downloadCalendar({id,property:propertyName||'Holiday let',title,dueDate,leadDays:30}));
+    button.addEventListener('click',()=>downloadCalendar({id,property:propertyName||'Holiday let',title,dueDate,leadDays:Number(calendarLead.value)}));
     row.append(description,button);return row;
   }));
 }
