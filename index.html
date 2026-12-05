@@ -120,6 +120,20 @@
     .status-box { margin-top: 1rem; padding: 0.9rem; border-radius: 8px; background: #f8fafc; border: 1px solid var(--line); font-size: 0.9rem; word-break: break-all; white-space: pre-wrap; }
     .faq-item { border-bottom: 1px solid var(--line); padding: 1rem 0; }
     .faq-item:last-child { border-bottom: none; }
+    #workflows { scroll-margin-top: 10rem; }
+    .workflow-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+    .workflow-filters[hidden] { display: none; }
+    .workflow-filters button { min-height: 2.75rem; }
+    .workflow-filters button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .workflow-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+    .workflow-group > h3 { margin-bottom: .75rem; }
+    .workflow-topic { border-top: 1px solid var(--line); }
+    .workflow-topic summary { cursor: pointer; padding: .7rem .25rem; color: var(--accent); }
+    .workflow-topic summary:hover, .workflow-topic[open] summary { background: var(--accent-soft); }
+    .workflow-topic h4 { display: inline; margin: 0; font-size: .95rem; }
+    .workflow-topic p { margin: .5rem 0; }
+    .workflow-topic summary:focus-visible, .workflow-filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 660px) { .workflow-grid { grid-template-columns: 1fr; } }
     footer { padding: 2.5rem 0 3.25rem; color: var(--muted); font-size: 0.9rem; }
     footer a { color: var(--ink); }
     @media print {
@@ -137,6 +151,7 @@
         <a href="#checker">Due-Date Checker</a>
         <a href="#reminders">Reminders &amp; .ics</a>
         <a href="#field-book">Field Book</a>
+        <a href="#workflows">Workflows</a>
         <a href="#nation-guides">Nation Guides</a>
         <a href="#compare">vs. Competitors</a>
         <a href="#pricing">Pricing (1st Let Free)</a>
@@ -381,6 +396,81 @@
       </div>
     </section>
 
+    <section id="workflows" class="no-print" aria-labelledby="workflows-title">
+      <div class="container">
+        <div class="eyebrow">Workflow checklist</div>
+        <h2 id="workflows-title">Wider Hosting &amp; Multi-Owner Agency Workflows</h2>
+        <p class="lead">Open a heading to review a planning idea for your property or portfolio. These are workflow ideas, not a list of built-in features. Checkmarks are not saved.</p>
+        <div class="workflow-filters" role="group" aria-label="Filter workflow topics" hidden>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="hosting" aria-pressed="false">Hosting</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="agency" aria-pressed="false">Multi-owner agency</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="cleaner-maintenance" aria-pressed="false">Cleaning &amp; maintenance</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="guest-messaging" aria-pressed="false">Guest messaging</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="damage-evidence" aria-pressed="false">Damage evidence</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="tax-mtd" aria-pressed="false">Tax &amp; MTD</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="direct-booking" aria-pressed="false">Direct booking</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="certificates" aria-pressed="false">Certificates</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="owner-portals" aria-pressed="false">Owner portals</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="photo-qr" aria-pressed="false">Photos &amp; QR</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-workflow-filter="audit-trails" aria-pressed="false">Audit trails</button>
+        </div>
+        <div class="workflow-grid">
+          <div class="card workflow-group" data-workflow-group="hosting">
+            <h3>Hosting Workflows</h3>
+            <details class="workflow-topic" data-workflow-topic="cleaner-maintenance">
+              <summary><h4>Cleaner &amp; maintenance tracking</h4></summary>
+              <p class="muted">Schedule changeovers, log repairs, and track outstanding issues by property.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark cleaner and maintenance tracking reviewed"> Mark as reviewed</label>
+            </details>
+            <details class="workflow-topic" data-workflow-topic="guest-messaging">
+              <summary><h4>Guest messaging &amp; guidebooks</h4></summary>
+              <p class="muted">Decide how to share check-in instructions, house rules, and property guides before and during a stay.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark guest messaging and guidebooks reviewed"> Mark as reviewed</label>
+            </details>
+            <details class="workflow-topic" data-workflow-topic="damage-evidence">
+              <summary><h4>Damage claim evidence</h4></summary>
+              <p class="muted">Keep dated photos, notes, and inspection records together to support damage claims.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark damage claim evidence reviewed"> Mark as reviewed</label>
+            </details>
+            <details class="workflow-topic" data-workflow-topic="tax-mtd">
+              <summary><h4>Tax &amp; Making Tax Digital records</h4></summary>
+              <p class="muted">Organise income and expenses by property. The Field Book’s expense export is not a tax submission.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark tax and Making Tax Digital records reviewed"> Mark as reviewed</label>
+            </details>
+            <details class="workflow-topic" data-workflow-topic="direct-booking">
+              <summary><h4>Direct booking microsites</h4></summary>
+              <p class="muted">If you run a direct booking site, decide where to publish house rules, access information, and safety details.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark direct booking microsites reviewed"> Mark as reviewed</label>
+            </details>
+          </div>
+          <div class="card workflow-group" data-workflow-group="agency">
+            <h3>Multi-Owner Agency Workflows</h3>
+            <details class="workflow-topic" data-workflow-topic="certificates">
+              <summary><h4>Chasing certificates across portfolios</h4></summary>
+              <p class="muted">Assign someone to follow up on missing certificates and upcoming renewals for each property.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark chasing certificates across portfolios reviewed"> Mark as reviewed</label>
+            </details>
+            <details class="workflow-topic" data-workflow-topic="owner-portals">
+              <summary><h4>Owner portals</h4></summary>
+              <p class="muted">Decide how to give each owner access to the compliance status, certificates, and updates for their own properties.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark owner portals reviewed"> Mark as reviewed</label>
+            </details>
+            <details class="workflow-topic" data-workflow-topic="photo-qr">
+              <summary><h4>Photo &amp; QR checks</h4></summary>
+              <p class="muted">Consider QR links for on-site checklists and decide when to attach photo evidence to a changeover check.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark photo and QR checks reviewed"> Mark as reviewed</label>
+            </details>
+            <details class="workflow-topic" data-workflow-topic="audit-trails">
+              <summary><h4>Audit trails</h4></summary>
+              <p class="muted">Record when a certificate or check was updated, who verified it, and where to find the evidence.</p>
+              <label class="check-row"><input type="checkbox" aria-label="Mark audit trails reviewed"> Mark as reviewed</label>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="nation-guides" class="no-print" aria-labelledby="nation-guides-title">
       <div class="container">
         <div class="eyebrow">Local guidance</div>
@@ -517,6 +607,28 @@
     </div>
   </footer>
 
+  <script>
+    (() => {
+      const workflows = document.getElementById('workflows');
+      const filters = workflows.querySelector('.workflow-filters');
+      const buttons = [...filters.querySelectorAll('button')];
+      const groups = [...workflows.querySelectorAll('[data-workflow-group]')];
+
+      filters.addEventListener('click', event => {
+        const button = event.target.closest('[data-workflow-filter]');
+        if (!button) return;
+        const filter = button.getAttribute('aria-pressed') === 'true' ? 'all' : button.dataset.workflowFilter;
+        buttons.forEach(option => option.setAttribute('aria-pressed', String(option.dataset.workflowFilter === filter)));
+        groups.forEach(group => {
+          const showGroup = filter === 'all' || filter === group.dataset.workflowGroup;
+          const topics = [...group.querySelectorAll('[data-workflow-topic]')];
+          topics.forEach(topic => { topic.hidden = !showGroup && filter !== topic.dataset.workflowTopic; });
+          group.hidden = topics.every(topic => topic.hidden);
+        });
+      });
+      filters.hidden = false;
+    })();
+  </script>
   <script type="module">
     import { calculateRenewalDate as addMonthsIso } from '/renewal-calculator.mjs';
     import { validReminderDate } from '/renewal-reminders.mjs';
