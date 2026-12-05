@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { expenseCsv, normaliseExpense } from '../expense-ledger.mjs';
 import * as workspaceRecords from '../workspace-records.mjs';
 import * as hostingRecords from '../hosting-records.mjs';
+import * as calendarRecords from '../ical-ops-connector.mjs';
 
 const entry = { expenseDate: '2028-02-29', expenseType: 'Repairs & Maintenance', amount: '17.29' };
 
@@ -56,10 +57,12 @@ async function operationsFixture() {
   };
   const dependencies = {
     'node:crypto': { createHash },
-    'drizzle-orm': { eq: (field, value) => row => row[field] === value, and: (...filters) => row => filters.every(filter => filter(row)), desc: field => field },
+    'drizzle-orm': { eq: (field, value) => row => row[field] === value, and: (...filters) => row => filters.every(filter => filter(row)), desc: field => field,
+      inArray: (field, values) => row => values.includes(row[field]) },
     '../../db/index.js': { db }, '../../db/schema.js': { operationRecords },
     '../../expense-ledger.mjs': { normaliseExpense }, '../../workspace-records.mjs': workspaceRecords,
     '../../hosting-records.mjs': hostingRecords,
+    '../../ical-ops-connector.mjs': calendarRecords,
     '../lib/workspace-owner.mjs': {
       workspaceOwner: req => req.headers.get('x-test-workspace'),
       linkedWorkspace: owner => ({properties:[{id: owner === 'owner-one' ? 'cottage-one' : 'cottage-two'}]}),
@@ -151,4 +154,32 @@ test('jobs can move from scheduled to in progress to complete', async () => {
     const updated = await request('PATCH', {query:`?id=${id}`, body:{status}});
     assert.equal((await updated.json()).status, status);
   }
+});
+
+test('calendar snapshots replace only their own channel and clean status stays with the property', async () => {
+  const {request} = await operationsFixture();
+  const propertyId = 'cottage-one';
+  const account = 'linked';
+  const datedStay = {start:'2026-07-10', end:'2026-07-14', kind:'stay'};
+  const upload = (channel, entries, target = propertyId) => request('POST', {account, body:{propertyId:target, category:'calendar', channel, entries}});
+  assert.equal((await upload('Airbnb', [datedStay], 'cottage-two')).status, 404);
+  assert.equal((await upload('Airbnb', [{...datedStay, end:'2026-06-30'}])).status, 422);
+  const airbnb = await (await upload('Airbnb', [{...datedStay, description:'Never store guest details'}])).json();
+  assert.deepEqual(JSON.parse(airbnb.details.entries), [datedStay]);
+  const vrbo = await (await upload('Vrbo', [datedStay])).json();
+  const replacement = await (await upload('Airbnb', [])).json();
+  assert.equal(replacement.id, airbnb.id);
+  assert.equal(replacement.details.entries, '[]');
+  assert.notEqual(vrbo.id, replacement.id);
+  const saveStatus = status => request('POST', {account, body:{category:'calendar-clean', propertyId, dueDate:datedStay.end, status}});
+  const complete = await (await saveStatus('complete')).json();
+  const reopen = await (await saveStatus('open')).json();
+  assert.equal(reopen.id, complete.id);
+  assert.equal(reopen.status, 'open');
+  assert.equal((await (await request('GET', {query:`?propertyId=${propertyId}`})).json()).length, 3);
+  assert.deepEqual(await (await request('GET', {owner:'owner-two', query:`?propertyId=${propertyId}`})).json(), []);
+  const unrelated = await (await request('POST', {body:{propertyId, category:'cleaners', title:'Manual cleaner visit'}})).json();
+  assert.equal((await request('DELETE', {account, query:'?calendarPropertyId=cottage-two'})).status, 404);
+  assert.equal((await request('DELETE', {account, query:`?calendarPropertyId=${propertyId}`})).status, 204);
+  assert.deepEqual((await (await request('GET', {query:`?propertyId=${propertyId}`})).json()).map(record => record.id), [unrelated.id]);
 });

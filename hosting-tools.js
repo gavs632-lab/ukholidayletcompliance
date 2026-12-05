@@ -126,7 +126,7 @@ hostingElement('ops-list').addEventListener('click', event => {
 hostingElement('hosting-export').addEventListener('click', () => {
   const property = getActiveProp();
   if (!property || hostingElement('hosting-export').disabled) return;
-  const records = operationsState.records.map(({category, title, status, dueDate, details}) => ({category, title, status, dueDate,
+  const records = operationsState.records.filter(({category}) => !['calendar', 'calendar-clean'].includes(category)).map(({category, title, status, dueDate, details}) => ({category, title, status, dueDate,
     ...(Object.hasOwn(hostingPages, category) || category === 'expenses' ? {details} : {}),
   }));
   if (!confirm('Download this private summary? It includes saved hosting notes and financial records across all dates.')) return;
