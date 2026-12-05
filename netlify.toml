@@ -1,0 +1,40 @@
+[build]
+publish = "."
+
+[build.processing]
+skip_processing = true
+
+[[redirects]]
+from = "/"
+to = "/landing.html"
+status = 200
+force = true
+
+[[redirects]]
+from = "/app"
+to = "/index.html"
+status = 200
+
+[[redirects]]
+from = "/app/"
+to = "/index.html"
+status = 200
+
+[[redirects]]
+from = "/changeover"
+to = "/changeover.html"
+status = 200
+
+[[headers]]
+for = "/changeover"
+[headers.values]
+Cache-Control = "no-store"
+Referrer-Policy = "no-referrer"
+X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+for = "/changeover.html"
+[headers.values]
+Cache-Control = "no-store"
+Referrer-Policy = "no-referrer"
+X-Robots-Tag = "noindex, nofollow"

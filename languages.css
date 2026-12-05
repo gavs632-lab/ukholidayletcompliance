@@ -1,0 +1,17 @@
+.language-control { position:relative; display:inline-block; font-family:inherit; text-align:left; line-height:1.5; }
+.language-toggle { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:9px 13px; border:1px solid #b8c9c8; border-radius:9px; background:#fffdf8; color:#183b45; font:inherit; font-size:14px; cursor:pointer; white-space:nowrap; }
+.language-toggle svg { stroke:currentColor; stroke-width:1.5; }
+.language-toggle:hover,.language-english:hover { background:#eaf1ed; }
+.language-control button:focus-visible,.language-control select:focus-visible { outline:3px solid #92672f; outline-offset:3px; }
+.language-panel { position:absolute; inset-block-start:calc(100% + 10px); inset-inline-end:0; width:330px; max-width:calc(100vw - 32px); max-height:70vh; overflow:auto; padding:18px; border:1px solid #b8c9c8; border-radius:12px; background:#fffdf8; color:#183b45; box-shadow:0 12px 36px #183b4526; z-index:80; font-size:13px; }
+.language-panel[hidden] { display:none; }
+.language-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:15px; }
+.language-panel p { margin:10px 0; font-size:12px; line-height:1.6; color:#526568; }
+.language-close { font:inherit; font-size:24px; border:0; background:transparent; color:#183b45; cursor:pointer; padding:0 7px; }
+.language-panel .goog-te-gadget { font-family:inherit; color:#526568; }
+.language-panel .goog-te-combo { display:block; width:100%; height:210px; margin:12px 0; border:1px solid #b8c9c8; border-radius:5px; background:#fff; color:#183b45; font:inherit; font-size:15px; }
+.language-panel .goog-te-combo option { padding:6px 10px; }
+.language-english { border:1px solid #b8c9c8; border-radius:6px; padding:8px 12px; color:#183b45; background:#fff; font:inherit; cursor:pointer; }
+.site-header { flex-wrap:wrap; gap:16px; }
+@media (max-width:600px) { .language-panel { position:fixed; inset-block-start:80px; inset-inline:16px; width:auto; max-width:none; max-height:calc(100dvh - 110px); } }
+@media print { .language-control { display:none; } }

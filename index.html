@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183b45">
+  <meta name="description" content="Holiday-let compliance records for the UK and Ireland.">
+  <meta name="application-name" content="AegisLet">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AegisLet">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <title>AegisLet — Property Compliance Register</title>
+  <meta name="robots" content="noindex,follow">
+  <link rel="stylesheet" href="/install-guide.css">
+  <script src="/install-guide.js" defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+  <style>
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .tab-btn { border-bottom: 3px solid transparent; transition: all 0.2s; }
+    .tab-btn.active { border-bottom-color: rgb(37, 99, 235); color: rgb(37, 99, 235); background: rgb(239, 246, 255); }
+    .signoff-section { border-top: 2px dashed #cbd5e1; margin-top: 2rem; padding-top: 1.5rem; background: #f8fafc; border-radius: 0.75rem; padding: 1.25rem; }
+    .property-card { transition: all 0.2s; }
+    .property-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .pay-btn { background: #635bff; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; white-space: nowrap; }
+    .pay-btn .plan-name { display:block; }
+    .pay-btn .plan-coverage { display:block; margin-top:2px; font-size:10px; font-weight:500; letter-spacing:.01em; opacity:.74; }
+    .pay-btn:hover { background: #5046e5; }
+    .pay-btn.growth { background: #2563eb; }
+    .pay-btn.growth:hover { background: #1d4ed8; }
+    .pay-btn.pro { background: #7c3aed; }
+    .pay-btn.pro:hover { background: #6d28d9; }
+    .locked-overlay { background: rgba(239, 68, 68, 0.08); border: 2px dashed #ef4444; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .locked-overlay h3 { color: #dc2626; font-weight: bold; margin: 0 0 8px 0; }
+    .locked-btn { opacity: 0.4; pointer-events: none; filter: grayscale(60%); }
+    label { cursor: pointer; }
+    :root { --ink:#172321; --navy:#183b45; --copper:#b66a42; --paper:#f4f1eb; --line:#d9d8d0; --muted:#66736f; }
+    * { box-sizing: border-box; }
+    body { font-family:'DM Sans',sans-serif; background:var(--paper)!important; color:var(--ink)!important; padding-top:env(safe-area-inset-top); padding-right:env(safe-area-inset-right); padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.28; background-image:radial-gradient(#b8b7ae .55px,transparent .55px); background-size:8px 8px; }
+    .app-shell { position:relative; }
+    .masthead { background:var(--navy); color:white; border-radius:0 0 22px 22px; padding:28px 32px; box-shadow:0 18px 45px rgba(23,35,33,.16); }
+    .brand-lockup { display:flex; align-items:center; gap:14px; }
+    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border:1px solid rgba(255,255,255,.3); border-radius:12px; color:#e4b493; }
+    .brand-title { font-family:'Fraunces',serif; letter-spacing:-.03em; color:white!important; }
+    .eyebrow { font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:#c8d6d4; }
+    .masthead .text-slate-500,.masthead .text-slate-400 { color:#b9cbc8!important; }
+    .masthead .text-blue-600 { color:#e4b493!important; }
+    .pay-btn,.pay-btn.growth,.pay-btn.pro { background:transparent; border:1px solid rgba(255,255,255,.28); border-radius:9px; font-weight:600; padding:8px 12px; }
+    .pay-btn:hover,.pay-btn.growth:hover,.pay-btn.pro:hover { background:white; color:var(--navy); }
+    #plan-display { background:#f1d8be!important; color:#654126!important; }
+    .tab-rail { background:#fff; border:1px solid var(--line)!important; border-radius:14px; padding:6px; box-shadow:0 8px 25px rgba(23,35,33,.05); overflow-x:auto; flex-wrap:nowrap!important; scrollbar-width:thin; }
+    .tab-btn { border:0!important; border-radius:9px!important; white-space:nowrap; color:var(--muted)!important; font-size:13px; }
+    .tab-btn.active { background:var(--navy)!important; color:white!important; box-shadow:0 5px 12px rgba(24,59,69,.18); }
+    .tab-content>h2 { font-family:'Fraunces',serif; font-size:1.65rem; letter-spacing:-.025em; margin-bottom:1rem; }
+    .tab-content>h2::after { content:""; display:block; width:36px; border-bottom:3px solid var(--copper); padding-top:8px; }
+    .bg-white { border:1px solid var(--line); box-shadow:0 10px 30px rgba(23,35,33,.055)!important; }
+    input,select,textarea { background:#fff; border-color:#cfd2cc!important; border-radius:8px!important; min-height:42px; transition:border-color .2s,box-shadow .2s; }
+    input:focus,select:focus,textarea:focus { outline:none; border-color:var(--copper)!important; box-shadow:0 0 0 3px rgba(182,106,66,.13); }
+    input[type="checkbox"] { min-height:auto; accent-color:var(--navy); width:17px; height:17px; }
+    .tab-content button[id^="save-"],#add-prop-btn { background:var(--navy)!important; border-radius:9px; font-weight:600; box-shadow:0 6px 14px rgba(24,59,69,.15); transition:transform .15s,background .15s; }
+    .tab-content button[id^="save-"]:hover,#add-prop-btn:hover { background:#22515d!important; transform:translateY(-1px); }
+    .signoff-section { border:1px solid #d5cbc1; border-top:3px solid var(--copper); background:#fbf8f3; }
+    .signoff-panel { margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+    .signoff-panel h3 { font-family:'Fraunces',serif; font-size:1.15rem; margin-bottom:4px; }
+    .signoff-panel>p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+    .property-card { background:white; border-color:var(--line)!important; border-radius:12px!important; padding:16px!important; }
+    .property-card:hover { box-shadow:0 12px 28px rgba(23,35,33,.09); }
+    .utility-btn { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:7px 11px; border:1px solid rgba(255,255,255,.28); border-radius:9px; color:white; font-size:12px; font-weight:600; transition:background .15s,color .15s; }
+    .utility-btn:focus-visible { outline:2px solid #f1d8be; outline-offset:3px; }
+    .utility-btn:hover { background:white; color:var(--navy); }
+    .settings-select { min-height:36px; padding:6px 28px 6px 9px; border:1px solid rgba(255,255,255,.28)!important; background:var(--navy); color:white; font-size:12px; }
+    .settings-select:focus { border-color:#e4b493!important; }
+    .trial-note { color:#dce8e6; font-size:12px; }
+    .cancel-btn { display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:7px 11px; border:1px solid rgba(255,255,255,.28); border-radius:9px; color:#fff; font-size:12px; font-weight:600; transition:background .15s,color .15s,border-color .15s; }
+    .cancel-btn:hover { background:#fff; border-color:#fff; color:var(--navy); }
+    .legal-modal { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:20px; background:rgba(12,27,31,.72); backdrop-filter:blur(5px); }
+    .legal-modal.hidden { display:none; }
+    .legal-card { width:min(760px,100%); max-height:88vh; overflow:auto; background:#fff; border-radius:18px; box-shadow:0 24px 80px rgba(0,0,0,.28); }
+    .legal-head { position:sticky; top:0; display:flex; justify-content:space-between; gap:20px; align-items:start; padding:22px 24px 17px; background:#fff; border-bottom:1px solid var(--line); }
+    .legal-head h2 { font-family:'Fraunces',serif; font-size:1.45rem; }
+    .legal-copy { padding:22px 24px; color:#3f4e4a; font-size:14px; line-height:1.65; }
+    .legal-copy h3 { margin:20px 0 4px; color:var(--ink); font-weight:700; }
+    .legal-actions { position:sticky; bottom:0; display:flex; justify-content:flex-end; gap:10px; padding:15px 24px; background:#fbf8f3; border-top:1px solid var(--line); }
+    .primary-action { padding:9px 16px; border-radius:9px; background:var(--navy); color:#fff; font-weight:600; }
+    .site-footer { margin-top:32px; padding:22px 4px; border-top:1px solid var(--line); color:var(--muted); font-size:12px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .toast { position:fixed; z-index:70; left:50%; bottom:24px; transform:translateX(-50%); padding:11px 16px; border-radius:10px; background:var(--ink); color:#fff; font-size:13px; box-shadow:0 10px 30px rgba(0,0,0,.2); }
+    .ops-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:end; margin-bottom:18px; }
+    .ops-head p { color:var(--muted); max-width:620px; }
+    .ops-property { padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--navy); font-weight:700; font-size:13px; }
+    .ops-nav { display:grid; grid-template-columns:repeat(7,minmax(130px,1fr)); gap:8px; overflow-x:auto; padding:7px; margin-bottom:18px; background:#e7e5de; border-radius:15px; }
+    .ops-nav button { display:flex; align-items:center; gap:8px; min-height:48px; padding:9px 11px; border-radius:10px; color:#52615d; text-align:left; font-size:12px; font-weight:700; transition:transform .15s,background .15s; }
+    .ops-nav button:hover { transform:translateY(-1px); background:rgba(255,255,255,.65); }
+    .ops-nav button.active { background:var(--navy); color:#fff; box-shadow:0 7px 15px rgba(24,59,69,.18); }
+    .ops-layout { display:grid; grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr); gap:18px; align-items:start; }
+    .ops-form,.ops-board { padding:22px; border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:0 10px 30px rgba(23,35,33,.055); }
+    .ops-form h3,.ops-board h3 { font-family:'Fraunces',serif; font-size:1.2rem; }
+    .ops-kicker { margin-bottom:5px; color:var(--copper); font-size:10px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
+    .ops-fields { display:grid; gap:13px; margin-top:18px; }
+    .ops-guidance { margin-top:12px; color:#52615d; font-size:13px; line-height:1.6; }
+    .ops-fields label { display:grid; gap:5px; color:#43514d; font-size:12px; font-weight:700; }
+    .ops-save { width:100%; margin-top:18px; padding:11px 15px; border-radius:10px; background:var(--navy); color:#fff; font-weight:700; }
+    .ops-board-head { display:flex; justify-content:space-between; gap:12px; align-items:start; padding-bottom:16px; border-bottom:1px solid var(--line); }
+    .ops-count { padding:5px 9px; border-radius:999px; background:#f1d8be; color:#654126; font-size:11px; font-weight:800; }
+    .ops-list { display:grid; gap:10px; margin-top:14px; }
+    .ops-record { display:grid; grid-template-columns:1fr auto; gap:12px; padding:14px; border:1px solid var(--line); border-left:3px solid var(--copper); border-radius:11px; background:#fbfaf7; }
+    .ops-record.complete { opacity:.64; border-left-color:#78938b; }
+    .ops-record.complete h4 { text-decoration:line-through; }
+    .ops-record h4 { font-weight:800; color:var(--ink); }
+    .ops-meta { margin-top:5px; color:var(--muted); font-size:12px; line-height:1.5; }
+    .ops-actions { display:flex; gap:6px; align-items:start; }
+    .ops-actions button { padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--navy); font-size:11px; font-weight:700; }
+    .ops-handoff { margin-top:18px; }
+    .ops-handoff summary { cursor:pointer; color:var(--navy); font-weight:800; }
+    .ops-handoff .ops-actions { flex-wrap:wrap; margin-top:12px; }
+    .ops-handoff .ops-actions button, #ops-refresh { padding:8px 12px; font-size:12px; }
+    .ops-handoff button:disabled, #ops-refresh:disabled { opacity:.55; cursor:not-allowed; }
+    .ops-handoff [hidden] { display:none; }
+    #workspace-sync [hidden], #workspace-content[hidden] { display:none; }
+    .ops-empty { padding:34px 18px; text-align:center; color:var(--muted); font-size:13px; }
+    .ops-empty svg { margin:0 auto 12px; color:#a87b60; }
+    @media(max-width:760px){ .masthead{padding:22px 18px}.masthead .pay-btn{font-size:11px}.app-shell{padding-top:0!important}.tab-rail{border-radius:11px}.brand-title{font-size:1.55rem!important}.ops-head{grid-template-columns:1fr}.ops-layout{grid-template-columns:1fr}.ops-nav{grid-template-columns:repeat(7,150px)} }
+    @media(prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
+  </style>
+  <link rel="stylesheet" href="/photos.css">
+  <link rel="stylesheet" href="/site-language.css">
+  <script type="module" src="/site-language.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<div class="app-shell max-w-6xl mx-auto p-4 md:p-6">
+
+  <!-- HEADER WITH PAYMENT BUTTONS -->
+  <header class="masthead mb-6">
+    <div class="brand-lockup mb-2"><img class="brand-mark" src="/icon.svg" width="42" height="42" alt=""><div><div class="eyebrow">Property assurance</div><h1 class="brand-title text-2xl md:text-3xl font-bold">AegisLet</h1></div></div>
+    <p id="coverage-text" class="text-slate-500 mb-4 ml-14">Holiday-let compliance register · United Kingdom &amp; Ireland</p>
+
+    <div class="flex flex-wrap gap-2 mb-4 ml-14" aria-label="App controls">
+      <button class="utility-btn" id="navigation-back" type="button" onclick="navigateBack()" aria-label="Go back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
+      <a class="utility-btn" href="/?about=1" style="text-decoration:none">About AegisLet</a>
+      <button class="utility-btn" type="button" onclick="shareApp()" aria-label="Share AegisLet"><span aria-hidden="true">↗</span><span data-i18n="share">Share</span></button>
+      <button class="utility-btn" id="install-app-btn" type="button" onclick="installApp()"><span aria-hidden="true">↓</span><span data-i18n="install">Install app</span></button>
+      <label><span class="sr-only">Language</span><select id="language-setting" class="settings-select" onchange="setLanguage(this.value)"><option value="en">English</option><option value="cy">Cymraeg</option><option value="ga">Gaeilge</option></select></label>
+      <span id="language-save-status" class="text-xs text-slate-500 self-center" role="status" aria-live="polite"></span>
+      <label><span class="sr-only">Operating region</span><select id="region-setting" class="settings-select" onchange="setOperatingRegion(this.value)"><option value="uk-ie">UK &amp; Ireland</option><option value="england">England</option><option value="scotland">Scotland</option><option value="wales">Wales</option><option value="ni">Northern Ireland</option><option value="ireland">Ireland</option></select></label>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center justify-between">
+      <div class="flex flex-wrap gap-3 items-center">
+        <p class="text-sm font-medium text-blue-600">📋 Properties: <span id="property-count">0</span></p>
+        <p id="plan-display" class="text-sm font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">🟡 Free Trial — 7 Days</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <span class="text-xs text-slate-400 hidden md:inline">Subscribe:</span>
+        <button class="pay-btn" onclick="goToStarter()"><span class="plan-name">Starter £5/mo</span><span class="plan-coverage">Up to 10 properties</span></button>
+        <button class="pay-btn growth" onclick="goToGrowth()"><span class="plan-name">Growth £14.99/mo</span><span class="plan-coverage">Up to 30 properties</span></button>
+        <button class="pay-btn pro" onclick="goToPro()"><span class="plan-name">Pro £29.99/mo</span><span class="plan-coverage">Unlimited properties</span></button>
+        <button class="cancel-btn" type="button" onclick="openCancellation()"><span aria-hidden="true">×</span> Cancel any time</button>
+      </div>
+    </div>
+    <p class="trial-note mt-3">Your full seven-day free trial starts automatically on first use. No payment is taken during the trial.</p>
+  </header>
+
+  <details class="getting-started" id="workspace-sync">
+    <summary>Sync across devices <span id="workspace-mode">This browser only</span></summary>
+    <p>Use the same AegisLet account to open your properties, compliance checks, operations records and attachments on another device. Billing, language and homepage reminders stay separate.</p>
+    <p id="workspace-status" role="status" aria-live="polite"></p>
+    <a class="guide-button" id="workspace-open" href="/app?workspace=account">Open synced workspace</a>
+    <a class="guide-button" id="workspace-sign-in" href="/#checker-account" hidden>Sign in or create an account</a>
+    <button class="guide-button" id="workspace-link" type="button" hidden>Enable sync</button>
+    <button class="guide-button" id="workspace-refresh" type="button" hidden>Refresh from account</button>
+    <button class="guide-button" id="workspace-retry" type="button" hidden>Retry sync</button>
+    <a class="guide-button secondary" id="workspace-device" href="/app" hidden>Use this browser only</a>
+    <button class="guide-button secondary" id="workspace-sign-out" type="button" hidden>Sign out</button>
+  </details>
+
+  <div id="workspace-content">
+  <!-- 🔒 LOCKED WARNING -->
+  <div id="locked-warning" class="locked-overlay hidden">
+    <h3>🔒 TRIAL ENDED — UPGRADE REQUIRED</h3>
+    <p class="text-sm text-red-700">All features are LOCKED. View only until you subscribe. Payment unlocks automatically — return here after payment.</p>
+  </div>
+
+  <!-- TABS -->
+  <details class="getting-started" id="getting-started">
+    <summary>Your first property, in three steps <span>Getting started</span></summary>
+    <ol>
+      <li><strong>Add your property.</strong> Enter its name, address and region below.</li>
+      <li><strong>Select it and work through Compliance.</strong> Record the checks and certificate details that apply to your property.</li>
+      <li><strong>Keep the evidence together.</strong> Add photographs to the relevant section and use Operations to track work and renewal dates.</li>
+    </ol>
+    <p><strong>Choose where to save.</strong> Use the workspace in this browser, or enable account sync to access your records on other devices. Clearing browser data can remove records and access to a browser-only workspace.</p>
+    <button type="button" class="guide-button" onclick="document.querySelector('[data-tab=properties]').click(); document.getElementById('new-prop-name').focus()">Add my first property</button>
+    <button type="button" class="guide-button secondary" onclick="installApp()">Add to my home screen</button>
+  </details>
+  <div class="tab-rail border-b mb-6 flex flex-wrap gap-1" aria-label="Compliance sections">
+    <button class="tab-btn active px-3 py-2 border-b-2 border-blue-600 text-blue-700 font-medium rounded-t-lg" data-tab="properties">🏠 My Properties</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="checklist">📋 Compliance</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="gas">🔥 Gas Safety</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="electrical">⚡ Electrical</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="unvented">♨️ Unvented Cylinder</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="fire">🧯 Fire Safety</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="insurance">🛡️ Insurance</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="legionella">🦠 Legionella</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="radon">☢️ Radon</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="epc">📄 EPC</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="utilities">📺 TV & Utilities</button>
+    <button class="tab-btn px-3 py-2 border-b-2 border-transparent text-slate-500 font-medium rounded-t-lg" data-tab="operations">Operations</button>
+  </div>
+
+  <!-- TAB: MY PROPERTIES -->
+  <div id="tab-properties" class="tab-content active">
+    <h2 class="text-xl font-bold mb-4">🏠 Properties You Own</h2>
+    <div id="add-property-section" class="bg-white rounded-xl p-4 shadow mb-6">
+      <h3 class="font-bold mb-3">➕ Add New Property</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+        <div><label class="block text-sm font-medium mb-1">Name / Reference</label><input type="text" id="new-prop-name" class="w-full p-2 border rounded-lg" placeholder="e.g. Beach Cottage"></div>
+        <div><label class="block text-sm font-medium mb-1">Full Address</label><input type="text" id="new-prop-address" class="w-full p-2 border rounded-lg" placeholder="123 Main St, Town, AB12 3CD"></div>
+        <div><label class="block text-sm font-medium mb-1">Region</label>
+          <select id="new-prop-region" class="w-full p-2 border rounded-lg">
+            <option value="england">🇬🇧 England</option>
+            <option value="scotland">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland</option>
+            <option value="wales">🏴󠁧󠁢󠁷󠁬󠁳󠁿 Wales</option>
+            <option value="ni">🇬🇧 Northern Ireland</option>
+            <option value="ireland">🇮🇪 Ireland</option>
+          </select>
+        </div>
+      </div>
+      <button id="add-prop-btn" onclick="addProperty()" class="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold">➕ Add Property</button>
+    </div>
+    <h3 class="font-bold mb-3">📋 Your Properties (<span id="prop-count">0</span>)</h3>
+    <div id="properties-list" class="space-y-3"><p class="text-slate-500 italic">No properties added yet.</p></div>
+  </div>
+
+  <!-- TAB: COMPLIANCE CHECKLIST -->
+  <div id="tab-checklist" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">📋 Compliance Checklist</h2>
+    <p class="text-slate-500 mb-4">Select a property on the My Properties tab first.</p>
+    <div id="safety-list" class="space-y-2 mb-6"></div>
+    <div class="signoff-section hidden" id="checklist-signoff">
+      <h3 class="font-bold mb-3">✍️ Sign-Off & Availability</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-sm font-medium mb-1">Verified By (Full Name)</label><input type="text" id="checker-name" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Date Completed</label><input type="date" id="check-date" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Availability Status</label>
+          <select id="availability-status" class="w-full p-2 border rounded-lg">
+            <option value="">Select...</option>
+            <option value="available">✅ Fully Compliant & Available</option>
+            <option value="limited">⚠️ Limited Availability — Actions Needed</option>
+            <option value="unavailable">❌ Not Compliant — Not Available</option>
+          </select>
+        </div>
+        <div><label class="block text-sm font-medium mb-1">Next Review Date</label><input type="date" id="next-review" class="w-full p-2 border rounded-lg"></div>
+      </div>
+      <div class="mt-4"><label class="block text-sm font-medium mb-1">Signature / Notes</label>
+        <textarea id="overview-signature" class="w-full p-2 border rounded-lg" rows="2" placeholder="I confirm this property meets all compliance requirements..."></textarea>
+      </div>
+      <button id="save-checklist-btn" onclick="saveChecklistData()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save & Sign-Off</button>
+    </div>
+  </div>
+
+  <!-- TAB: GAS SAFETY -->
+  <div id="tab-gas" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">🔥 Gas Safety Certificate</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <label class="flex items-center gap-2"><input type="checkbox" id="gas-safety-cert"> ✅ CP12 Gas Safety Certificate Obtained</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="gas-vent-check"> ✅ Appliances & Flues Checked & Safe</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="gas-co-alarm"> ✅ Carbon Monoxide Alarms Installed & Working</label>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div><label class="block text-sm font-medium mb-1">Certificate Reference No.</label><input type="text" id="gas-cert-number" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Gas Safe Engineer Reg No.</label><input type="text" id="gas-engineer-no" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Date of Inspection</label><input type="date" id="gas-check-date" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Expiry Date</label><input type="date" id="gas-expiry" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Engineer Name</label><input type="text" id="gas-engineer-name" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Appliances Covered</label><input type="text" id="gas-appliances" class="w-full p-2 border rounded-lg" placeholder="Boiler, Cooker..."></div>
+        <div><label class="block text-sm font-medium mb-1">Appliance Make</label><input type="text" id="gas-make" class="w-full p-2 border rounded-lg" autocomplete="off" placeholder="e.g. Worcester Bosch"></div>
+        <div><label class="block text-sm font-medium mb-1">Appliance Model</label><input type="text" id="gas-model" class="w-full p-2 border rounded-lg" autocomplete="off"></div>
+        <div><label class="block text-sm font-medium mb-1">Appliance Serial Number</label><input type="text" id="gas-serial-number" class="w-full p-2 border rounded-lg font-mono" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <button id="save-gas-btn" onclick="saveGasData()" class="mt-4 bg-orange-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Gas Record</button>
+    </div>
+  </div>
+
+  <!-- TAB: ELECTRICAL -->
+  <div id="tab-electrical" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">⚡ Electrical Safety</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <label class="flex items-center gap-2"><input type="checkbox" id="eicr-done"> ✅ EICR Report (every 5 years)</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="rcd-tested"> ✅ RCD Safety Switches Tested</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="pat-done"> ✅ PAT Testing Completed</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="electrical-signed"> ✅ Signed Off by Electrician</label>
+      <div class="signoff-panel">
+        <h3>Electrician sign-off</h3>
+        <p>Record the competent person and certification details responsible for this inspection.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium mb-1">Electrician name</label><input type="text" id="electrical-engineer-name" class="w-full p-2 border" autocomplete="name"></div>
+          <div><label class="block text-sm font-medium mb-1">Registration / scheme number</label><input type="text" id="electrical-engineer-no" class="w-full p-2 border" placeholder="e.g. NICEIC or NAPIT number"></div>
+          <div><label class="block text-sm font-medium mb-1">Certificate reference</label><input type="text" id="electrical-cert-number" class="w-full p-2 border"></div>
+          <div><label class="block text-sm font-medium mb-1">Inspection date</label><input type="date" id="electrical-check-date" class="w-full p-2 border"></div>
+          <div><label class="block text-sm font-medium mb-1">Next inspection due</label><input type="date" id="electrical-expiry" class="w-full p-2 border"></div>
+          <div><label class="block text-sm font-medium mb-1">Signature / declaration</label><input type="text" id="electrical-signature" class="w-full p-2 border" placeholder="Type full name to confirm sign-off"></div>
+        </div>
+      </div>
+      <button id="save-elec-btn" onclick="saveElectricalData()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Electrical Record</button>
+    </div>
+  </div>
+
+  <!-- TAB: UNVENTED CYLINDER -->
+  <div id="tab-unvented" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">♨️ Unvented Cylinder Certificate</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <label class="flex items-center gap-2"><input type="checkbox" id="cyl-tp-valve"> ✅ T&P Relief Valve Checked</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="cyl-tundish"> ✅ Tundish Clear & Visible</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="cyl-discharge"> ✅ Discharge Pipe Routed Correctly</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="cyl-expansion"> ✅ Expansion Vessel Charged</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="cyl-prv"> ✅ Pressure Valve Set & Sealed</label>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+        <div><label class="block text-sm font-medium mb-1">Cylinder Make</label><input type="text" id="cyl-make" class="w-full p-2 border" autocomplete="off" placeholder="e.g. Megaflo"></div>
+        <div><label class="block text-sm font-medium mb-1">Cylinder Model</label><input type="text" id="cyl-model" class="w-full p-2 border" autocomplete="off"></div>
+        <div><label class="block text-sm font-medium mb-1">Cylinder Serial Number</label><input type="text" id="cyl-serial-number" class="w-full p-2 border font-mono" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="signoff-panel">
+        <h3>G3 engineer sign-off</h3>
+        <p>Record the qualified engineer who inspected and certified the unvented hot-water system.</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium mb-1">Engineer name</label><input type="text" id="cyl-engineer-name" class="w-full p-2 border" autocomplete="name"></div>
+          <div><label class="block text-sm font-medium mb-1">G3 qualification / registration no.</label><input type="text" id="cyl-engineer-no" class="w-full p-2 border"></div>
+          <div><label class="block text-sm font-medium mb-1">Certificate reference</label><input type="text" id="cyl-cert-number" class="w-full p-2 border"></div>
+          <div><label class="block text-sm font-medium mb-1">Service / inspection date</label><input type="date" id="cyl-check-date" class="w-full p-2 border"></div>
+          <div><label class="block text-sm font-medium mb-1">Next service due</label><input type="date" id="cyl-expiry" class="w-full p-2 border"></div>
+          <div><label class="block text-sm font-medium mb-1">Signature / declaration</label><input type="text" id="cyl-signature" class="w-full p-2 border" placeholder="Type full name to confirm sign-off"></div>
+        </div>
+      </div>
+      <button id="save-cyl-btn" onclick="saveUnventedData()" class="mt-4 bg-teal-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Certificate</button>
+    </div>
+  </div>
+
+  <!-- TAB: FIRE SAFETY -->
+  <div id="tab-fire" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">🧯 Fire Safety Assessment</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <label class="flex items-center gap-2"><input type="checkbox" id="fire-risk-assessment"> ✅ Fire Risk Assessment Done</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="extinguisher-ok"> ✅ Fire Extinguisher In Date</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="fire-blanket-ok"> ✅ Fire Blanket in Kitchen</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="smoke-alarms-ok"> ✅ Smoke Alarms Working</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="co-alarms-ok"> ✅ CO Alarms Working</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="first-aid-ok"> ✅ First Aid Kit Provided</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="fire-signed"> ✅ Fire Safety Signed Off</label>
+      <button id="save-fire-btn" onclick="saveFireData()" class="mt-4 bg-red-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Fire Record</button>
+    </div>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <h3 class="text-lg font-bold">Multi-fuel fire servicing</h3>
+      <p class="text-sm text-slate-600">Keep a separate service history for each stove or fire, including chimney sweeping and the next service due.</p>
+      <button type="button" onclick="openMultifuelServices()" class="underline font-semibold">Open multi-fuel service records →</button>
+    </div>
+  </div>
+
+  <!-- TAB: INSURANCE -->
+  <div id="tab-insurance" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">🛡️ Short-Term Holiday Let Insurance</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <label class="flex items-center gap-2"><input type="checkbox" id="ins-building"> ✅ Building Cover</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="ins-contents"> ✅ Contents Cover</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="ins-liability"> ✅ Public Liability</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="ins-unoccupied"> ✅ Unoccupied Property Cover</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="ins-employer"> ✅ Employer's Liability</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="ins-legal"> ✅ Legal Expenses</label>
+      <button id="save-ins-btn" onclick="saveInsuranceData()" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Insurance Record</button>
+    </div>
+  </div>
+
+  <!-- TAB: LEGIONELLA -->
+  <div id="tab-legionella" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">🦠 Legionella Risk Assessment</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <label class="flex items-center gap-2"><input type="checkbox" id="legionella-done"> ✅ Risk Assessment Completed</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="legionella-temp"> ✅ Water Temperatures Checked</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="legionella-flush"> ✅ System Flushing Schedule Set</label>
+      <button id="save-leg-btn" onclick="saveLegionellaData()" class="mt-4 bg-teal-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Record</button>
+    </div>
+  </div>
+
+  <!-- TAB: RADON -->
+  <div id="tab-radon" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">☢️ Radon Gas Testing</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <p class="text-sm text-amber-600 font-medium">⚠️ Recommended for Scotland, Wales & high-risk areas.</p>
+      <label class="flex items-center gap-2"><input type="checkbox" id="radon-map"> ✅ Checked Radon Map for Area</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="radon-test"> ✅ Radon Test Completed</label>
+      <button id="save-rad-btn" onclick="saveRadonData()" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Record</button>
+    </div>
+  </div>
+
+  <!-- TAB: EPC -->
+  <div id="tab-epc" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">📄 Energy Performance Certificate</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-sm font-medium mb-1">EPC Rating</label><input type="text" id="epc-rating" class="w-full p-2 border rounded-lg" placeholder="A – G"></div>
+        <div><label class="block text-sm font-medium mb-1">Score (1–100)</label><input type="number" id="epc-score" class="w-full p-2 border rounded-lg" placeholder="e.g. 78"></div>
+        <div><label class="block text-sm font-medium mb-1">Certificate Reference No.</label><input type="text" id="epc-cert-no" class="w-full p-2 border rounded-lg"></div>
+        <div><label class="block text-sm font-medium mb-1">Valid Until</label><input type="date" id="epc-expiry" class="w-full p-2 border rounded-lg"></div>
+      </div>
+      <button id="save-epc-btn" onclick="saveEpcData()" class="mt-4 bg-yellow-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save EPC Record</button>
+    </div>
+  </div>
+
+  <!-- TAB: TV & UTILITIES -->
+  <div id="tab-utilities" class="tab-content">
+    <h2 class="text-xl font-bold mb-4">📺 TV, Phone & Broadband</h2>
+    <div class="bg-white rounded-xl p-4 shadow mb-6 space-y-3">
+      <label class="flex items-center gap-2"><input type="checkbox" id="tv-licence"> ✅ TV Licence — Commercial / Holiday Let</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="phone-provided"> ✅ Telephone — Emergency Contact Provided</label>
+      <label class="flex items-center gap-2"><input type="checkbox" id="broadband-provided"> ✅ Broadband / WiFi — Working & Guest-Ready</label>
+      <button id="save-util-btn" onclick="saveUtilitiesData()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg font-bold">💾 Save Record</button>
+    </div>
+  </div>
+
+  <!-- TAB: PROPERTY OPERATIONS -->
+  <div id="tab-operations" class="tab-content">
+    <div class="ops-head">
+      <div><div class="ops-kicker">Day-to-day control</div><h2 class="brand-title text-3xl" style="color:var(--ink)!important">Property operations</h2><p>Coordinate the people, work and deadlines that keep each stay running smoothly.</p></div>
+      <div id="ops-property" class="ops-property">Select a property to begin</div>
+    </div>
+    <nav id="ops-nav" class="ops-nav" aria-label="Operations pages"></nav>
+    <div class="ops-layout">
+      <form id="ops-form" class="ops-form">
+        <div class="ops-kicker" id="ops-form-kicker">New record</div>
+        <h3 id="ops-form-title">Add cleaner visit</h3>
+        <p id="ops-form-guidance" class="ops-guidance" hidden></p>
+        <div id="ops-fields" class="ops-fields"></div>
+        <button class="ops-save" id="save-ops-btn" type="submit">Add to schedule</button>
+      </form>
+      <section class="ops-board" aria-live="polite">
+        <div class="ops-board-head"><div><div class="ops-kicker">Property log</div><h3 id="ops-list-title">Cleaner schedule</h3></div><span id="ops-count" class="ops-count">0 records</span></div>
+        <div class="ops-actions mt-3"><button id="ops-refresh" type="button">Refresh saved records</button></div>
+        <div id="ops-list" class="ops-list"></div>
+      </section>
+    </div>
+    <details id="ops-handoff" class="ops-form ops-handoff" hidden>
+      <summary>Share a cleaner changeover checklist</summary>
+      <p class="ops-guidance" id="handoff-help">Anyone with the link can read the property name and the tasks you include. Review the list before sharing. Leave out door codes, guest details and private notes.</p>
+      <form id="handoff-form" class="ops-fields" aria-describedby="handoff-help">
+        <label>Checklist tasks, one per line<textarea name="tasks" rows="5" maxlength="4020" required placeholder="Replace the bed linen&#10;Check the welcome supplies"></textarea></label>
+        <label>Link expires after<select name="hours"><option value="24">24 hours</option><option value="72" selected>72 hours</option><option value="168">7 days</option></select></label>
+        <div class="ops-actions"><button id="handoff-import" type="button">Use open maintenance task titles</button><button id="handoff-create" type="submit">Create link</button></div>
+      </form>
+      <p class="ops-guidance" id="handoff-status" role="status"></p>
+      <div id="handoff-result" class="ops-fields notranslate" translate="no" hidden><label>Share this link<input id="handoff-url" type="url" readonly spellcheck="false"></label></div>
+      <div class="ops-actions"><button id="handoff-copy" type="button" hidden>Copy link</button><button id="handoff-revoke" type="button" hidden>Revoke link</button><button id="handoff-retry" type="button" hidden>Retry</button></div>
+    </details>
+  </div>
+
+  </div>
+  <footer class="site-footer"><span>AegisLet · Compliance records for the UK and Ireland</span><a class="underline font-semibold" href="mailto:figilifeorg@gmail.com">figilifeorg@gmail.com</a><button type="button" class="underline font-semibold" onclick="openPrivacy(false)">Privacy agreement</button></footer>
+</div>
+
+<div id="privacy-modal" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+  <div class="legal-card">
+    <div class="legal-head"><div><div class="eyebrow" style="color:var(--copper)">Your information</div><h2 id="privacy-title">Privacy agreement</h2><p class="text-xs text-slate-500 mt-1">United Kingdom and Ireland · Effective 26 September 2026</p></div><button id="privacy-close" type="button" onclick="closePrivacy()" aria-label="Close privacy agreement">✕</button></div>
+    <div class="legal-copy">
+      <p>This agreement explains how AegisLet handles information when you use this holiday-let compliance register. It is written to reflect the UK GDPR, Data Protection Act 2018, Privacy and Electronic Communications Regulations, the EU GDPR as applicable in Ireland, and the Irish Data Protection Act 2018.</p>
+      <h3>1. Who controls your information</h3><p>The person or organisation operating this AegisLet deployment is the data controller for account, property and compliance information entered into it. Property managers using the app on behalf of an owner may act as a processor and must follow the owner's documented instructions. The operator should provide its business identity and contact details alongside this agreement before inviting other people to use the service.</p>
+      <h3>2. Information used</h3><p>The app may contain property names and addresses, regional settings, certificate references, inspection and renewal dates, compliance results, engineer names and registration numbers, typed declarations, availability decisions and subscription status. Browser and device providers may process technical information needed to install, display or share the app. Do not enter unnecessary personal information or special-category data.</p>
+      <h3>3. Purpose and lawful basis</h3><p>Information is used to maintain property safety records, monitor renewal dates, document professional sign-off, provide the requested app, manage the seven-day trial and paid access, and protect service integrity. Depending on the operator's circumstances, the lawful bases are performance of a contract, compliance with legal obligations, and legitimate interests in managing safe and compliant accommodation. Consent is used where the law specifically requires it and may be withdrawn without affecting earlier lawful processing.</p>
+      <h3>4. Storage and device access</h3><p>In a browser-only workspace, property and compliance records are stored in that browser. If you enable account sync, those records are stored in the managed database under your AegisLet account. Existing operations records, attachments and changeover links follow the linked workspace. Account workspace records require sign-in and an internet connection; preferences and billing are not synced. The selected language is also saved in Netlify Database for this workspace, with pending changes retried when the connection returns. Property operations records are stored in the site's managed Netlify Database, with a device copy retained only in a browser-only workspace. Property and section photographs are stored in Netlify Blobs, with captions and property associations in Netlify Database. Camera access is requested only when you choose to take a photograph; no audio is recorded, and camera access stops when you capture a photo or close the camera. Photographs require an internet connection to save and view. Deleting a photograph or its property removes the stored photographs. Anyone with access to the same browser profile may be able to view locally held information and photographs in that workspace. Users remain responsible for required copies and retention.</p>
+      <h3>5. Sharing and service providers</h3><p>Information is not sold. It may be disclosed where the user chooses to share it, where access is needed by authorised owners, managers or contractors, or where disclosure is required by law. Subscription checkout opens Stripe, which processes payment and related information under its own privacy notice. The browser or operating-system share and installation services are controlled by their respective providers.</p>
+      <p>When you create a changeover link, the property name, chosen tasks and expiry are stored in the managed database. Anyone with the link can see the checklist until it expires or you revoke it. Revoking the link, replacing it or deleting the property disables access to the previous checklist. Recipients’ task ticks stay on their page and are not sent to AegisLet.</p>
+      <p>Optional whole-site translation is provided by Google Translate when you select a language other than English. Displayed page text, including any visible property or personal information, may be processed by Google under its privacy policy. Translation requires an internet connection and may contain errors. English remains the original text; verify compliance guidance against it. Your selected language is saved in the workspace database and on this device.</p><h3>6. International transfers</h3><p>Device, browser, database, payment or hosting providers may process limited technical, operational or payment information outside the UK, Ireland or European Economic Area. The relevant provider is responsible for appropriate safeguards, such as an adequacy decision or approved contractual clauses.</p>
+      <h3>7. Retention and security</h3><p>Keep compliance records only for as long as required by applicable law, insurance terms, contractual needs or a defensible audit purpose. The operator should define and periodically review its retention schedule. Users must secure their device, browser profile and access credentials, limit access to authorised people, verify recipients before sharing and report suspected loss or misuse promptly.</p>
+      <h3>8. Your rights</h3><p>Subject to legal limits, individuals may request access, correction, deletion, restriction, portability or an objection to processing, and may withdraw consent. Requests should be made to the operator of this deployment. UK concerns may be raised with the Information Commissioner's Office at ico.org.uk; Irish concerns may be raised with the Data Protection Commission at dataprotection.ie. Individuals may also complain to the supervisory authority where they live or work.</p>
+      <h3>9. Children, automated decisions and updates</h3><p>The app is for business users and is not directed to children. It does not make solely automated decisions with legal or similarly significant effects. Compliance status remains the user's professional decision. Material changes to this agreement should be shown in the app with an updated effective date and, where necessary, renewed acceptance.</p>
+      <h3>10. User responsibility</h3><p>By continuing, you confirm that you are authorised to enter the information, that you will provide any privacy information required to engineers, owners or other individuals, and that you understand this register supports—but does not replace—professional advice or statutory compliance duties.</p>
+    </div>
+    <div class="legal-actions"><button class="primary-action" id="privacy-accept" type="button" onclick="acceptPrivacy()">I understand and agree</button></div>
+  </div>
+</div>
+<div id="cancellation-modal" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="cancellation-title">
+  <div class="legal-card" style="max-width:560px">
+    <div class="legal-head"><div><div class="eyebrow" style="color:var(--copper)">Subscription access</div><h2 id="cancellation-title">Cancel your subscription</h2></div><button type="button" onclick="closeCancellation()" aria-label="Close cancellation instructions">✕</button></div>
+    <div class="legal-copy">
+      <p>Open the receipt or subscription email sent by Stripe and choose <strong>Manage subscription</strong>, then cancel the plan in Stripe. This stops future renewal payments.</p>
+      <h3>After cancelling in Stripe</h3>
+      <p>Return here and lock this app. Your existing records stay available to view, but adding, changing and deleting records is disabled immediately.</p>
+      <p class="mt-4 text-xs text-slate-500">Locking the app does not cancel billing by itself. Complete the Stripe step first.</p>
+    </div>
+    <div class="legal-actions"><button type="button" class="px-4 py-2 font-semibold text-slate-600" onclick="closeCancellation()">Keep subscription</button><button type="button" class="primary-action" onclick="confirmCancellationLock()">I cancelled in Stripe — lock app</button></div>
+  </div>
+</div>
+<div id="app-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script>
+// ==================================================
+// 📌 PASTE YOUR STRIPE CHECKOUT LINKS BELOW
+// ==================================================
+const LINK_STARTER = "https://buy.stripe.com/fZudR9eq59qS1LU6OGaAw02";   // Paste £5/month Stripe link here
+const LINK_GROWTH  = "https://buy.stripe.com/7sY28rgydfPg2PY4GyaAw04";   // Paste £12/month Stripe link here
+const LINK_PRO     = "https://buy.stripe.com/4gM5kD81H5aCfCKeh8aAw05";   // Paste £25/month Stripe link here
+
+const TRIAL_DAYS_MAX = 7;
+
+// ========== APP STATE ==========
+const accountWorkspaceMode = new URLSearchParams(location.search).get('workspace') === 'account';
+let accountWorkspaceId = null;
+if (accountWorkspaceMode) document.getElementById('workspace-content').hidden = true;
+let appState = {
+  trialStart: localStorage.getItem('hl-trial-start') || new Date().toISOString(),
+  unlocked: localStorage.getItem('hl-unlocked') === 'true',
+  plan: localStorage.getItem('hl-plan') || '',
+  cancelled: localStorage.getItem('hl-cancelled') === 'true',
+  properties: accountWorkspaceMode ? [] : JSON.parse(localStorage.getItem('hl-properties') || '[]'),
+  activePropId: accountWorkspaceMode ? null : localStorage.getItem('hl-active-prop') || null,
+  trialLocked: false
+};
+let operationsState = { category:'cleaners', records:[], loading:false };
+let operationsKey = localStorage.getItem('hl-operations-key') || crypto.randomUUID();
+localStorage.setItem('hl-operations-key', operationsKey);
+const workspaceHeaders = () => accountWorkspaceMode ? {'x-aegislet-account':accountWorkspaceId || 'unavailable'} : {'x-staycomply-key':operationsKey};
+window.addEventListener('storage', event => {
+  if (!accountWorkspaceMode && event.key === 'hl-operations-key' && event.newValue !== operationsKey) location.reload();
+});
+const operationsPages = {
+  cleaners:{label:'Cleaner management',short:'Cleaners',form:'Add cleaner visit',list:'Cleaner schedule',action:'Add to schedule',fields:[['title','Cleaner or team','text','e.g. Harbour Housekeeping'],['dueDate','Visit date','date',''],['time','Arrival time','time',''],['turnaround','Visit type','select','Changeover|Deep clean|Linen drop|Inspection'],['notes','Access & instructions','textarea','Key collection, linen count, priority rooms…']]},
+  maintenance:{label:'Maintenance',short:'Maintenance',form:'Log maintenance work',list:'Maintenance jobs',action:'Log job',fields:[['title','Task','text','e.g. Repair kitchen tap'],['trade','Trade / skill','text','Plumbing, electrical, joinery…'],['priority','Priority','select','Routine|Soon|Urgent'],['dueDate','Target date','date',''],['notes','Job notes','textarea','Location, fault and access details…']]},
+  issues:{label:'Guest issues',short:'Guest issues',form:'Record guest issue',list:'Guest issue log',action:'Record issue',fields:[['title','Issue summary','text','e.g. Heating not responding'],['guest','Guest / booking reference','text','Name or booking reference'],['priority','Urgency','select','Low|Medium|High|Emergency'],['dueDate','Follow-up date','date',''],['notes','Response notes','textarea','What happened and what has been agreed…']]},
+  inventory:{label:'Inventory',short:'Inventory',form:'Update inventory item',list:'Inventory watchlist',action:'Add item',fields:[['title','Item','text','e.g. Bath towels'],['quantity','Current quantity','number',''],['minimum','Minimum level','number',''],['location','Storage location','text','Utility cupboard'],['notes','Supplier / notes','textarea','Preferred supplier or replacement detail…']]},
+  renewals:{guidance:'Lead-time dates appear in this workspace. Review them regularly; email and push notifications are not sent.',label:'Certificate renewals',short:'Renewals',form:'Add renewal reminder',list:'Renewal reminders',action:'Set reminder',fields:[['title','Certificate or licence','text','e.g. Gas safety certificate'],['reference','Reference number','text','Certificate reference'],['dueDate','Renewal due','date',''],['leadTime','Remind me','select','14 days before|30 days before|60 days before|90 days before'],['notes','Owner / notes','textarea','Responsible person or renewal instructions…']]},
+  contractors:{label:'Contractor booking',short:'Contractors',form:'Book contractor',list:'Contractor bookings',action:'Add booking',fields:[['title','Work required','text','e.g. Annual boiler service'],['contractor','Contractor / company','text','Business or contact name'],['dueDate','Booking date','date',''],['time','Arrival time','time',''],['contact','Contact details','text','Telephone or email'],['notes','Access & scope','textarea','Scope of work, quote and access details…']]},
+  multifuel:{label:'Multi-fuel fire servicing',short:'Multi-fuel fires',form:'Record multi-fuel fire service',list:'Multi-fuel fire service history',action:'Save service record',guidance:'Record work carried out by your service professional. Set the next due date from their advice, manufacturer instructions and applicable requirements; no interval is assumed. This log does not certify compliance or send automatic reminders. Fields marked * are required.',fields:[['title','Stove / fire and location *','text','e.g. Lounge multi-fuel stove'],['makeModel','Make / model','text','Appliance make and model'],['serviceDate','Service date *','date','',true],['engineer','Engineer / company *','text','Service professional or business',true],['registration','Professional registration / reference','text','If supplied'],['serviceReference','Service report / certificate reference','text','If supplied'],['sweepDate','Chimney sweep date','date',''],['sweepReference','Chimney sweep report / certificate reference','text','If supplied'],['coAlarm','CO alarm check','select','Not recorded|Checked — working|Needs attention|Not checked'],['outcome','Service outcome','select','Service completed|Follow-up required|Do not use — professional advice'],['dueDate','Next service due','date',''],['notes','Work carried out / defects / follow-up','textarea','Service details, sweep contractor, defects and professional recommendations…']]}
+};
+// ========== INIT ==========
+document.addEventListener("DOMContentLoaded", () => {
+  if (!localStorage.getItem('hl-trial-start')) localStorage.setItem('hl-trial-start', appState.trialStart);
+  checkTrialStatus();
+  checkAutoUnlockFromURL(); // ✅ AUTO-UNLOCKS AFTER PAYMENT
+  setupTabs();
+  renderPropertiesList();
+  updateHeaderDisplay();
+  applyLockState();
+  initialiseAppControls();
+  document.getElementById('getting-started').open = !appState.properties.length;
+  renderOperationsPage();
+  if (!localStorage.getItem('hl-privacy-accepted')) openPrivacy(true);
+  else if (new URLSearchParams(location.search).has('privacy')) openPrivacy(false);
+});
+
+function initialiseAppControls() {
+  const region = localStorage.getItem('hl-operating-region') || 'uk-ie';
+  document.getElementById('region-setting').value = region;
+  applyLanguage(localStorage.getItem('hl-language') || 'en');
+  restoreLanguage();
+  setOperatingRegion(region, false);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+function applyLanguage(language) {
+  const selected = window.SiteLanguage.supports(language) ? language : 'en';
+  localStorage.setItem('hl-language', selected);
+  window.SiteLanguage.apply(selected);
+}
+
+// Keep a device copy for offline use; confirm saves only after the database responds.
+let languageRevision = 0;
+let languageSaveQueue = Promise.resolve();
+function setLanguage(language) {
+  applyLanguage(language);
+  localStorage.setItem('hl-language-pending', 'true');
+  languageRevision++;
+  saveLanguage();
+}
+function saveLanguage() {
+  const revision = languageRevision;
+  const language = localStorage.getItem('hl-language') || 'en';
+  const status = document.getElementById('language-save-status');
+  status.textContent = 'Saving language…';
+  languageSaveQueue = languageSaveQueue.then(async () => {
+    try {
+      const response = await fetch('/api/preferences', {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json', 'x-staycomply-key':operationsKey},
+        body: JSON.stringify({language})
+      });
+      if (!response.ok) throw new Error('Save failed');
+      if (revision !== languageRevision) return;
+      localStorage.removeItem('hl-language-pending');
+      status.textContent = 'Language saved';
+    } catch {
+      if (revision === languageRevision) status.textContent = 'Language saved on this device; online save pending.';
+    }
+  });
+}
+async function restoreLanguage() {
+  if (localStorage.getItem('hl-language-pending')) { saveLanguage(); return; }
+  const revision = languageRevision;
+  try {
+    const response = await fetch('/api/preferences', {
+      headers: {'x-staycomply-key':operationsKey}, cache:'no-store'
+    });
+    if (!response.ok) throw new Error('Load failed');
+    const preferences = await response.json();
+    if (revision !== languageRevision) return;
+    if (window.SiteLanguage.supports(preferences.language)) {
+      applyLanguage(preferences.language);
+    } else {
+      localStorage.setItem('hl-language-pending', 'true');
+      saveLanguage();
+    }
+  } catch {
+    if (revision === languageRevision) {
+      localStorage.setItem('hl-language-pending', 'true');
+      document.getElementById('language-save-status').textContent = 'Using language saved on this device.';
+    }
+  }
+}
+window.addEventListener('online', () => {
+  if (localStorage.getItem('hl-language-pending')) saveLanguage();
+});
+
+function setOperatingRegion(region, updateProperty = true) {
+  localStorage.setItem('hl-operating-region', region);
+  const labels = {'uk-ie':'United Kingdom & Ireland',england:'England',scotland:'Scotland',wales:'Wales',ni:'Northern Ireland',ireland:'Ireland'};
+  document.getElementById('coverage-text').textContent = `Holiday-let compliance register · ${labels[region] || labels['uk-ie']}`;
+  if (updateProperty && region !== 'uk-ie') document.getElementById('new-prop-region').value = region;
+}
+
+async function shareApp() {
+  const shareUrl = new URL('/', location.origin).href;
+  const shareData = {title:'AegisLet',text:'Property compliance records for the UK and Ireland.',url:shareUrl};
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else { await navigator.clipboard.writeText(shareUrl); showToast('Link copied to clipboard'); }
+  } catch (error) {
+    if (error.name !== 'AbortError') showToast('Sharing is not available on this device');
+  }
+}
+
+async function installApp() {
+  window.AegisLetInstall.open();
+}
+
+function openPrivacy(required) {
+  const modal = document.getElementById('privacy-modal');
+  modal.classList.remove('hidden');
+  modal.dataset.required = required ? 'true' : 'false';
+  document.getElementById('privacy-close').classList.toggle('hidden', required);
+  document.getElementById('privacy-accept').textContent = required ? 'I understand and agree' : 'Close';
+  document.body.style.overflow = 'hidden';
+}
+function closePrivacy() {
+  const modal = document.getElementById('privacy-modal');
+  if (modal.dataset.required === 'true') return;
+  modal.classList.add('hidden'); document.body.style.overflow = '';
+}
+function acceptPrivacy() {
+  const modal = document.getElementById('privacy-modal');
+  if (modal.dataset.required === 'true') localStorage.setItem('hl-privacy-accepted', new Date().toISOString());
+  modal.classList.add('hidden'); document.body.style.overflow = '';
+}
+function showToast(message) {
+  const toast = document.getElementById('app-toast'); toast.textContent = message; toast.classList.remove('hidden');
+  window.setTimeout(() => toast.classList.add('hidden'), 2800);
+}
+
+// ==================================================
+// ✅ AUTO-UNLOCK SYSTEM — NO BUTTONS, NO CODES
+// ==================================================
+// When Stripe sends customer back → APP UNLOCKS BY ITSELF
+function checkAutoUnlockFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const paid = params.get('paid');
+  const plan = params.get('plan');
+  
+  if (paid === 'success' && plan) {
+    appState.unlocked = true;
+    appState.cancelled = false;
+    appState.plan = plan;
+    appState.trialLocked = false;
+    localStorage.setItem('hl-unlocked', 'true');
+    localStorage.removeItem('hl-cancelled');
+    localStorage.setItem('hl-plan', plan);
+    localStorage.removeItem('hl-locked');
+    
+    // Clean URL so it looks nice
+    params.delete('paid');
+    params.delete('plan');
+    window.history.replaceState({}, document.title, window.location.pathname + (params.size ? `?${params}` : ''));
+    
+    alert("✅ PAYMENT CONFIRMED! UNLOCKED FOREVER! 🎉");
+    return;
+  }
+}
+
+// ========== TRIAL CHECK ==========
+function checkTrialStatus() {
+  if (appState.cancelled) {
+    appState.unlocked = false;
+    appState.trialLocked = true;
+    return;
+  }
+  if (appState.unlocked) return;
+
+  const start = new Date(appState.trialStart);
+  const daysUsed = Math.floor((Date.now() - start) / 86400000);
+  const daysLeft = TRIAL_DAYS_MAX - daysUsed;
+
+  if (daysLeft <= 0) {
+    appState.trialLocked = true;
+    localStorage.setItem('hl-locked', 'true');
+  }
+}
+
+// ========== APPLY LOCK ==========
+function applyLockState() {
+  if (!appState.trialLocked && !appState.unlocked) return;
+  if (appState.unlocked) {
+    document.getElementById('locked-warning').classList.add('hidden');
+    return;
+  }
+
+  // Show locked banner
+  document.getElementById('locked-warning').classList.remove('hidden');
+  const warningTitle = document.querySelector('#locked-warning h3');
+  const warningCopy = document.querySelector('#locked-warning p');
+  if (appState.cancelled) {
+    warningTitle.textContent = 'SUBSCRIPTION CANCELLED — VIEW ONLY';
+    warningCopy.textContent = 'Editing is locked. Your existing records remain available to view. Choose a plan to restore access.';
+  }
+
+  // Disable ALL save buttons
+  const saveButtons = ['add-prop-btn','save-checklist-btn','save-gas-btn','save-elec-btn','save-cyl-btn','save-fire-btn','save-ins-btn','save-leg-btn','save-rad-btn','save-epc-btn','save-util-btn','save-ops-btn'];
+  saveButtons.forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) { btn.disabled = true; btn.classList.add('locked-btn'); }
+  });
+
+  // Disable ALL inputs & checkboxes
+  document.querySelectorAll('.tab-content input, .tab-content select, .tab-content textarea').forEach(el => {
+    el.disabled = true;
+    el.style.opacity = '0.5';
+  });
+  if (typeof refreshPropertyPhotos === 'function') refreshPropertyPhotos();
+}
+
+// ========== HEADER ==========
+function updateHeaderDisplay() {
+  const count = appState.properties.length;
+  document.getElementById('property-count').textContent = count;
+
+  const badge = document.getElementById('plan-display');
+  if (appState.cancelled) {
+    badge.textContent = "Subscription cancelled — VIEW ONLY";
+    badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-red-100 text-red-800";
+  } else if (appState.unlocked) {
+    if (appState.plan === 'starter' || count <= 10) {
+      badge.textContent = "✅ Starter Plan — UNLOCKED";
+      badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-green-100 text-green-800";
+    } else if (appState.plan === 'growth' || count <= 30) {
+      badge.textContent = "⭐ Growth Plan — UNLOCKED";
+      badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800";
+    } else {
+      badge.textContent = "🔥 Pro Plan — UNLOCKED";
+      badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-800";
+    }
+  } else if (appState.trialLocked) {
+    badge.textContent = "🔒 TRIAL ENDED — UPGRADE";
+    badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-red-100 text-red-800";
+  } else {
+    const start = new Date(appState.trialStart);
+    const daysUsed = Math.floor((Date.now() - start) / 86400000);
+    const daysLeft = Math.max(0, TRIAL_DAYS_MAX - daysUsed);
+    badge.textContent = `🟡 Free Trial — ${daysLeft} Days Left`;
+    badge.className = "text-sm font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+  }
+}
+
+// ========== PAYMENT BUTTONS ==========
+function goToStarter() { openCheckout(LINK_STARTER, 'starter'); }
+function goToGrowth()  { openCheckout(LINK_GROWTH,  'growth'); }
+function goToPro()     { openCheckout(LINK_PRO,     'pro'); }
+
+function openCancellation() {
+  document.getElementById('cancellation-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeCancellation() {
+  document.getElementById('cancellation-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+function confirmCancellationLock() {
+  if (!confirm('Confirm that you cancelled the subscription in Stripe and want to lock editing in this app.')) return;
+  appState.cancelled = true;
+  appState.unlocked = false;
+  appState.trialLocked = true;
+  localStorage.setItem('hl-cancelled', 'true');
+  localStorage.setItem('hl-unlocked', 'false');
+  localStorage.setItem('hl-locked', 'true');
+  closeCancellation();
+  applyLockState();
+  updateHeaderDisplay();
+  showToast('Subscription access locked — records are now view only');
+}
+
+// ✅ Sends user to Stripe → RETURNS AUTO-UNLOCKS
+function openCheckout(link, planId) {
+  if (!link || link === "") {
+    alert("⚠️ Please paste your Stripe checkout link in the code first!");
+    return;
+  }
+  // When Stripe returns → ?paid=success&plan=starter → APP UNLOCKS
+  const returnUrl = window.location.origin + window.location.pathname + '?paid=success&plan=' + planId + (accountWorkspaceMode ? '&workspace=account' : '');
+  window.open(link + '?success_url=' + encodeURIComponent(returnUrl), '_blank');
+}
+
+// ========== TABS & PROPERTIES ==========
+const navigationTrail = [];
+let restoringNavigation = false;
+function rememberNavigation() {
+  if (restoringNavigation) return;
+  navigationTrail.push({
+    tab: document.querySelector('.tab-btn.active').dataset.tab,
+    category: operationsState.category
+  });
+}
+function navigateBack() {
+  const previous = navigationTrail.pop();
+  if (!previous) {
+    window.location.assign('/?about=1');
+    return;
+  }
+  restoringNavigation = true;
+  try {
+    operationsState.category = previous.category;
+    const tab = document.querySelector(`[data-tab="${previous.tab}"]`);
+    tab.click();
+    tab.scrollIntoView({ block:'nearest', inline:'nearest' });
+    tab.focus({ preventScroll:true });
+  } finally {
+    restoringNavigation = false;
+  }
+}
+function setupTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!btn.classList.contains('active')) rememberNavigation();
+      document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active','border-blue-600','text-blue-700','bg-blue-50'); b.classList.add('border-transparent','text-slate-500'); });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      const tabId = btn.dataset.tab;
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      btn.classList.add('active','border-blue-600','text-blue-700','bg-blue-50');
+      if (tabId === 'checklist') renderChecklist();
+      if (tabId === 'operations') loadOperations();
+    });
+  });
+}
+
+function addProperty() {
+  if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to add properties.");
+  const name = document.getElementById('new-prop-name').value.trim();
+  const address = document.getElementById('new-prop-address').value.trim();
+  const region = document.getElementById('new-prop-region').value;
+  if (!name || !address) return alert("⚠️ Enter name and address");
+  appState.properties.push({
+    id: crypto.randomUUID(), name, address, region,
+    checklist:{}, gas:{}, electrical:{}, unvented:{}, fire:{}, insurance:{}, legionella:{}, radon:{}, epc:{}, utilities:{}
+  });
+  saveData(); renderPropertiesList(); updateHeaderDisplay();
+  document.getElementById('new-prop-name').value = '';
+  document.getElementById('new-prop-address').value = '';
+  propertySaved("✅ Property added!");
+}
+
+function renderPropertiesList() {
+  const list = document.getElementById('properties-list');
+  document.getElementById('prop-count').textContent = appState.properties.length;
+  if (!appState.properties.length) {
+    list.innerHTML = '<p class="text-slate-500 italic">No properties added yet.</p>';
+    return;
+  }
+  list.innerHTML = appState.properties.map(p => `
+    <div class="property-card border rounded-lg p-3 ${appState.activePropId === p.id ? 'border-blue-500 bg-blue-50' : ''}">
+      <div class="font-bold">${escapeText(p.name)}</div>
+      <div class="text-sm text-slate-500">${escapeText(p.address)}</div>
+      <div class="text-xs mt-2 space-x-2">
+        <button onclick="selectProp('${p.id}')" class="text-blue-600 underline">📋 View / Select</button>
+        ${!appState.trialLocked ? `<button onclick="deleteProp('${p.id}')" class="text-red-500 underline">🗑️ Delete</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectProp(id) {
+  appState.activePropId = id; if (!accountWorkspaceMode) saveData(); renderPropertiesList(); loadPropertyData();
+  document.querySelector('[data-tab="checklist"]').click();
+}
+
+async function deleteProp(id) {
+  if (appState.trialLocked) return alert("🔒 LOCKED — Cannot delete.");
+  if (!confirm("Delete this property?")) return;
+  if (!accountWorkspaceMode) {
+    try { await operationsRequest(`/api/changeover-links?propertyId=${encodeURIComponent(id)}`,{method:'DELETE'}); }
+    catch { showToast('Could not revoke changeover access — check your connection'); return; }
+    try { await removePropertyPhotos(id); }
+    catch { showToast('Could not delete property photographs — check your connection'); return; }
+  }
+  appState.properties = appState.properties.filter(p => p.id !== id);
+  if (appState.activePropId === id) appState.activePropId = null;
+  saveData(); renderPropertiesList(); updateHeaderDisplay();
+  refreshPropertyPhotos();
+}
+
+function getActiveProp() { return appState.properties.find(p => p.id === appState.activePropId); }
+function saveData() {
+  if (accountWorkspaceMode) { queueWorkspaceSave(); return; }
+  if (localStorage.getItem('hl-operations-key') !== operationsKey) return;
+  localStorage.setItem('hl-properties', JSON.stringify(appState.properties));
+  localStorage.setItem('hl-active-prop', appState.activePropId || '');
+}
+function propertySaved(message) { if (!accountWorkspaceMode) alert(message); }
+
+// ========== LOAD DATA ==========
+function loadPropertyData() {
+  const p = getActiveProp(); if (!p) return;
+  setCheck('gas-safety-cert', p.gas.safetyCert); setCheck('gas-vent-check', p.gas.ventCheck); setCheck('gas-co-alarm', p.gas.coAlarm);
+  setVal('gas-cert-number', p.gas.certNo); setVal('gas-engineer-no', p.gas.engineerNo); setVal('gas-check-date', p.gas.checkDate);
+  setVal('gas-expiry', p.gas.expiry); setVal('gas-engineer-name', p.gas.engineerName); setVal('gas-appliances', p.gas.appliances);
+  setVal('gas-make', p.gas.make); setVal('gas-model', p.gas.model); setVal('gas-serial-number', p.gas.serialNumber);
+  setCheck('eicr-done', p.electrical.eicr); setCheck('rcd-tested', p.electrical.rcd); setCheck('pat-done', p.electrical.pat); setCheck('electrical-signed', p.electrical.signed);
+  setVal('electrical-engineer-name', p.electrical.engineerName); setVal('electrical-engineer-no', p.electrical.engineerNo); setVal('electrical-cert-number', p.electrical.certNo); setVal('electrical-check-date', p.electrical.checkDate); setVal('electrical-expiry', p.electrical.expiry); setVal('electrical-signature', p.electrical.signature);
+  setCheck('cyl-tp-valve', p.unvented.tpValve); setCheck('cyl-tundish', p.unvented.tundish); setCheck('cyl-discharge', p.unvented.discharge); setCheck('cyl-expansion', p.unvented.expansion); setCheck('cyl-prv', p.unvented.prv);
+  setVal('cyl-engineer-name', p.unvented.engineerName); setVal('cyl-engineer-no', p.unvented.engineerNo); setVal('cyl-cert-number', p.unvented.certNo); setVal('cyl-check-date', p.unvented.checkDate); setVal('cyl-expiry', p.unvented.expiry); setVal('cyl-signature', p.unvented.signature);
+  setVal('cyl-make', p.unvented.make); setVal('cyl-model', p.unvented.model); setVal('cyl-serial-number', p.unvented.serialNumber);
+  setCheck('fire-risk-assessment', p.fire.riskAssessment); setCheck('extinguisher-ok', p.fire.extinguisher); setCheck('fire-blanket-ok', p.fire.blanket); setCheck('smoke-alarms-ok', p.fire.smokeAlarms); setCheck('co-alarms-ok', p.fire.coAlarms); setCheck('first-aid-ok', p.fire.firstAid); setCheck('fire-signed', p.fire.signed);
+  setCheck('ins-building', p.insurance.building); setCheck('ins-contents', p.insurance.contents); setCheck('ins-liability', p.insurance.liability); setCheck('ins-unoccupied', p.insurance.unoccupied); setCheck('ins-employer', p.insurance.employerLiability); setCheck('ins-legal', p.insurance.legalExpenses);
+  setCheck('legionella-done', p.legionella.assessment); setCheck('legionella-temp', p.legionella.tempCheck); setCheck('legionella-flush', p.legionella.flushSchedule);
+  setCheck('radon-map', p.radon.mapCheck); setCheck('radon-test', p.radon.testDone);
+  setVal('epc-rating', p.epc?.rating); setVal('epc-score', p.epc?.score); setVal('epc-cert-no', p.epc?.certNo); setVal('epc-expiry', p.epc?.expiry);
+  setCheck('tv-licence', p.utilities?.tvLicence); setCheck('phone-provided', p.utilities?.phone); setCheck('broadband-provided', p.utilities?.broadband);
+  setVal('checker-name', p.checklist.verifiedBy); setVal('check-date', p.checklist.checkDate); setVal('availability-status', p.checklist.status); setVal('next-review', p.checklist.nextReview); setVal('overview-signature', p.checklist.notes);
+  applyLockState();
+}
+
+function renderChecklist() {
+  const p = getActiveProp(); const list = document.getElementById('safety-list'); const signoff = document.getElementById('checklist-signoff');
+  if (!p) { list.innerHTML = '<p class="text-slate-500 italic">⚠️ Select a property first.</p>'; signoff.classList.add('hidden'); return; }
+  signoff.classList.remove('hidden');
+  const items = [
+    {k:'gas', label:'🔥 Gas Safety Certificate'}, {k:'electrical', label:'⚡ Electrical Safety'}, {k:'unvented', label:'♨️ Unvented Cylinder Certificate'},
+    {k:'fire', label:'🧯 Fire Safety Assessment'}, {k:'insurance', label:'🛡️ Insurance'}, {k:'legionella', label:'🦠 Legionella Risk Assessment'},
+    {k:'radon', label:'☢️ Radon Gas Test'}, {k:'epc', label:'📄 EPC Certificate'}, {k:'utilities', label:'📺 TV & Utilities'}
+  ];
+  list.innerHTML = items.map(itm => {
+    const done = p.checklist[itm.k] ? '✅ COMPLETE' : '⏳ PENDING';
+    return `<div class="flex items-center justify-between p-3 border rounded-lg ${p.checklist[itm.k]?'bg-green-50':''}">
+      <span class="font-medium">${itm.label}</span>
+      <span class="text-sm font-bold ${p.checklist[itm.k]?'text-green-600':'text-slate-400'}">${done}</span>
+    </div>`;
+  }).join('');
+}
+
+// ========== SAVE FUNCTIONS ==========
+function saveGasData()     { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.gas={safetyCert:getCheck('gas-safety-cert'),ventCheck:getCheck('gas-vent-check'),coAlarm:getCheck('gas-co-alarm'),certNo:getVal('gas-cert-number'),engineerNo:getVal('gas-engineer-no'),checkDate:getVal('gas-check-date'),expiry:getVal('gas-expiry'),engineerName:getVal('gas-engineer-name'),appliances:getVal('gas-appliances'),make:getVal('gas-make'),model:getVal('gas-model'),serialNumber:getVal('gas-serial-number')}; p.checklist.gas=true; saveData(); renderChecklist(); propertySaved("✅ Gas record and equipment details saved"); }
+function saveElectricalData() { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.electrical={eicr:getCheck('eicr-done'),rcd:getCheck('rcd-tested'),pat:getCheck('pat-done'),signed:getCheck('electrical-signed'),engineerName:getVal('electrical-engineer-name'),engineerNo:getVal('electrical-engineer-no'),certNo:getVal('electrical-cert-number'),checkDate:getVal('electrical-check-date'),expiry:getVal('electrical-expiry'),signature:getVal('electrical-signature')}; p.checklist.electrical=true; saveData(); renderChecklist(); propertySaved("✅ Electrical record and sign-off saved"); }
+function saveUnventedData() { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.unvented={tpValve:getCheck('cyl-tp-valve'),tundish:getCheck('cyl-tundish'),discharge:getCheck('cyl-discharge'),expansion:getCheck('cyl-expansion'),prv:getCheck('cyl-prv'),make:getVal('cyl-make'),model:getVal('cyl-model'),serialNumber:getVal('cyl-serial-number'),engineerName:getVal('cyl-engineer-name'),engineerNo:getVal('cyl-engineer-no'),certNo:getVal('cyl-cert-number'),checkDate:getVal('cyl-check-date'),expiry:getVal('cyl-expiry'),signature:getVal('cyl-signature')}; p.checklist.unvented=true; saveData(); renderChecklist(); propertySaved("✅ Unvented cylinder details and sign-off saved"); }
+function saveFireData()    { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.fire={riskAssessment:getCheck('fire-risk-assessment'),extinguisher:getCheck('extinguisher-ok'),blanket:getCheck('fire-blanket-ok'),smokeAlarms:getCheck('smoke-alarms-ok'),coAlarms:getCheck('co-alarms-ok'),firstAid:getCheck('first-aid-ok'),signed:getCheck('fire-signed')}; p.checklist.fire=true; saveData(); renderChecklist(); propertySaved("✅ Saved!"); }
+function saveInsuranceData() { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.insurance={building:getCheck('ins-building'),contents:getCheck('ins-contents'),liability:getCheck('ins-liability'),unoccupied:getCheck('ins-unoccupied'),employerLiability:getCheck('ins-employer'),legalExpenses:getCheck('ins-legal')}; p.checklist.insurance=true; saveData(); renderChecklist(); propertySaved("✅ Saved!"); }
+function saveLegionellaData() { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.legionella={assessment:getCheck('legionella-done'),tempCheck:getCheck('legionella-temp'),flushSchedule:getCheck('legionella-flush')}; p.checklist.legionella=true; saveData(); renderChecklist(); propertySaved("✅ Saved!"); }
+function saveRadonData()   { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.radon={mapCheck:getCheck('radon-map'),testDone:getCheck('radon-test')}; p.checklist.radon=true; saveData(); renderChecklist(); propertySaved("✅ Saved!"); }
+function saveEpcData()     { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.epc={rating:getVal('epc-rating'),score:getVal('epc-score'),certNo:getVal('epc-cert-no'),expiry:getVal('epc-expiry')}; p.checklist.epc=true; saveData(); renderChecklist(); propertySaved("✅ Saved!"); }
+function saveUtilitiesData() { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.utilities={tvLicence:getCheck('tv-licence'),phone:getCheck('phone-provided'),broadband:getCheck('broadband-provided')}; p.checklist.utilities=true; saveData(); renderChecklist(); propertySaved("✅ Saved!"); }
+function saveChecklistData() { if (appState.trialLocked) return alert("🔒 LOCKED — Subscribe to save."); const p=getActiveProp(); if(!p)return alert("Select property"); p.checklist.verifiedBy=getVal('checker-name'); p.checklist.checkDate=getVal('check-date'); p.checklist.status=getVal('availability-status'); p.checklist.nextReview=getVal('next-review'); p.checklist.notes=getVal('overview-signature'); saveData(); propertySaved("✅ Signed off & saved!"); }
+
+// ========== PROPERTY OPERATIONS ==========
+function escapeText(value) { const node=document.createElement('span'); node.textContent=String(value||''); return node.innerHTML; }
+function renderOperationsPage() {
+  const nav=document.getElementById('ops-nav');
+  nav.innerHTML=Object.entries(operationsPages).map(([key,page])=>`<button type="button" class="${key===operationsState.category?'active':''}" onclick="setOperationsPage('${key}')"><span>${escapeText(page.short)}</span></button>`).join('');
+  const page=operationsPages[operationsState.category];
+  document.getElementById('ops-form-title').textContent=page.form;
+  document.getElementById('ops-list-title').textContent=page.list;
+  document.getElementById('save-ops-btn').textContent=page.action;
+  const guidance=document.getElementById('ops-form-guidance');
+  guidance.textContent=page.guidance||''; guidance.hidden=!page.guidance;
+  document.getElementById('ops-fields').innerHTML=page.fields.map(([name,label,type,placeholder,required=false])=>{
+    if(type==='select') return `<label>${label}<select name="${name}" required><option value="">Choose…</option>${placeholder.split('|').map(option=>`<option>${option}</option>`).join('')}</select></label>`;
+    if(type==='textarea') return `<label>${label}<textarea name="${name}" rows="3" placeholder="${placeholder}"></textarea></label>`;
+    return `<label>${label}<input name="${name}" type="${type}" ${name==='title'||required?'required':''} placeholder="${placeholder}"></label>`;
+  }).join('');
+  const p=getActiveProp();
+  document.getElementById('ops-property').textContent=p?`${p.name} · ${p.address}`:'Select a property to begin';
+  document.getElementById('ops-form').classList.toggle('opacity-50',!p);
+  document.getElementById('save-ops-btn').disabled=!p||appState.trialLocked;
+  updateChangeoverPanel();
+  renderOperationsList();
+}
+function setOperationsPage(category) { if (category !== operationsState.category) rememberNavigation(); operationsState.category=category; renderOperationsPage(); }
+function openMultifuelServices() { document.querySelector('[data-tab="operations"]').click(); setOperationsPage('multifuel'); document.querySelector('#ops-nav button.active')?.scrollIntoView({block:'nearest',inline:'nearest'}); }
+async function operationsRequest(url, options={}) {
+  const response=await fetch(url,{cache:'no-store',...options,headers:{'Content-Type':'application/json',...workspaceHeaders(),...(options.headers||{})}});
+  if(!response.ok) throw new Error((await response.json().catch(()=>null))?.error||'Request failed');
+  return response.status===204?null:response.json();
+}
+let operationsLoad=0;
+async function loadOperations(renderPage=true) {
+  const p=getActiveProp();
+  const requestId=++operationsLoad;
+  operationsState.propertyId=p?.id;
+  operationsState.records=[];
+  if(renderPage)renderOperationsPage();
+  if(!p){ operationsState.loading=false; renderOperationsList(); return; }
+  operationsState.loading=true; renderOperationsList();
+  let records;
+  let offline=false;
+  try { records=await operationsRequest(`/api/operations?propertyId=${encodeURIComponent(p.id)}`); }
+  catch { records=accountWorkspaceMode ? [] : JSON.parse(localStorage.getItem(`hl-ops-cache-${p.id}`)||'[]'); offline=true; }
+  if(requestId!==operationsLoad||getActiveProp()?.id!==p.id)return;
+  operationsState.records=records;
+  if(offline)showToast(accountWorkspaceMode ? 'Could not load account records. Check your connection or sign-in.' : 'Showing saved device copy — connection unavailable');
+  else if(!renderPage)showToast('Saved operations records refreshed');
+  operationsState.loading=false; cacheOperations(); renderOperationsList();
+}
+document.getElementById('ops-refresh').addEventListener('click',()=>loadOperations(false));
+function renewalLeadTime(record) {
+  if (record.category !== 'renewals' || !record.dueDate) return '';
+  const days = Number.parseInt(record.details?.leadTime, 10);
+  if (![14,30,60,90].includes(days)) return '';
+  const date = new Date(record.dueDate + 'T12:00:00');
+  if (!Number.isFinite(date.getTime())) return '';
+  date.setDate(date.getDate() - days);
+  const reached = date <= new Date();
+  return `<p class="renewal-lead ${reached && record.status !== 'complete' ? 'is-due' : ''}">${reached && record.status !== 'complete' ? 'Action due · ' : ''}Arrange renewal from ${escapeText(date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</p>`;
+}
+function renderOperationsList() {
+  const list=document.getElementById('ops-list'); if(!list)return;
+  document.getElementById('ops-refresh').disabled=!getActiveProp()||operationsState.loading;
+  if(operationsState.loading){ list.innerHTML='<div class="ops-empty">Loading property records…</div>'; return; }
+  const records=operationsState.records.filter(record=>record.category===operationsState.category);
+  document.getElementById('ops-count').textContent=`${records.length} ${records.length===1?'record':'records'}`;
+  if(!getActiveProp()){ list.innerHTML='<div class="ops-empty">Select a property from My Properties to manage its operations.</div>'; return; }
+  if(!records.length){ list.innerHTML='<div class="ops-empty"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5h14v14H5zM8 2.5v6M16 2.5v6M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5"/></svg>No records here yet. Use the form to add the first one.</div>'; return; }
+  list.innerHTML=records.map(record=>{ const fields=operationsPages[record.category]?.fields||[]; const details=Object.entries(record.details||{}).filter(([,value])=>value).map(([key,value])=>`${fields.find(([name])=>name===key)?.[1].replace(/ \*$/,'')||key.replace(/([A-Z])/g,' $1')}: ${value}`).join(' · '); const actions=appState.trialLocked?'':`<div class="ops-actions"><button onclick="toggleOperation('${record.id}','${record.status==='complete'?'open':'complete'}')">${record.status==='complete'?'Reopen':'Complete'}</button><button onclick="deleteOperation('${record.id}')" aria-label="Delete record">Delete</button></div>`; return `<article class="ops-record ${record.status==='complete'?'complete':''}"><div><h4>${escapeText(record.title)}</h4><div class="ops-meta">${record.dueDate?`${record.category==='multifuel'?'Next service due':'Due'} ${escapeText(new Date(record.dueDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}${details?' · ':''}`:''}${escapeText(details)}</div>${renewalLeadTime(record)}</div>${actions}</article>`; }).join('');
+}
+document.getElementById('ops-form').addEventListener('submit',async event=>{
+  event.preventDefault(); const p=getActiveProp(); if(!p||appState.trialLocked)return;
+  const form=event.currentTarget;
+  const category=operationsState.category;
+  const data=Object.fromEntries(new FormData(form)); const {title,dueDate,...details}=data;
+  const button=document.getElementById('save-ops-btn'); button.disabled=true; button.textContent='Saving…';
+  try { const record=await operationsRequest('/api/operations',{method:'POST',body:JSON.stringify({propertyId:p.id,category,title,dueDate,details})}); if(getActiveProp()?.id===p.id){ operationsState.records.unshift(record); cacheOperations(); if(operationsState.category===category)form.reset(); renderOperationsList(); } showToast(category==='multifuel'?'Multi-fuel service record saved':'Operations record saved'); }
+  catch { showToast('Could not save — check your connection'); }
+  button.disabled=!getActiveProp()||appState.trialLocked; button.textContent=operationsPages[operationsState.category].action;
+});
+function cacheOperations(){ const p=getActiveProp(); if(p&&!accountWorkspaceMode)localStorage.setItem(`hl-ops-cache-${p.id}`,JSON.stringify(operationsState.records)); }
+async function toggleOperation(id,status){ if(appState.trialLocked)return; try{ const updated=await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({status})}); operationsState.records=operationsState.records.map(r=>r.id===id?updated:r); cacheOperations(); renderOperationsList(); }catch{showToast('Could not update this record');} }
+async function deleteOperation(id){ if(appState.trialLocked)return; if(!confirm('Delete this operations record?'))return; try{ await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'DELETE'}); operationsState.records=operationsState.records.filter(r=>r.id!==id); cacheOperations(); renderOperationsList(); showToast('Record deleted'); }catch{showToast('Could not delete this record');} }
+
+// HELPERS
+function getCheck(id) { const el=document.getElementById(id); return el?el.checked:false; }
+function setCheck(id,v) { const el=document.getElementById(id); if(el)el.checked=!!v; }
+function getVal(id) { const el=document.getElementById(id); return el?el.value.trim():""; }
+function setVal(id,v) { const el=document.getElementById(id); if(el)el.value=v||""; }
+
+</script>
+<script src="/photos.js"></script>
+<script src="/changeover-host.js"></script>
+<script src="/workspace-sync.js"></script>
+</body>
+</html>

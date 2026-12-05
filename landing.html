@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1f4d3b">
+  <title>AegisLet — Holiday Let Compliance &amp; Changeover Field Book</title>
+  <meta name="description" content="Try the free UK holiday-let compliance checker. Review property-specific evidence gaps and create an account to save your report.">
+  <link rel="canonical" href="https://www.ukholidayletcompliance.co.uk/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AegisLet">
+  <meta property="og:title" content="Which checks need your attention?">
+  <meta property="og:description" content="Free compliance mini-audit for holiday lets in all four UK nations. See evidence gaps before starting a trial.">
+  <meta property="og:url" content="https://www.ukholidayletcompliance.co.uk/">
+  <meta property="og:image" content="https://www.ukholidayletcompliance.co.uk/icon-512.png">
+  <meta property="og:image:alt" content="AegisLet app icon">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/launch.css">
+  <link rel="stylesheet" href="/checker.css">
+  <script type="module" src="/checker.js"></script>
+  <link rel="stylesheet" href="/guides.css">
+  <link rel="stylesheet" href="/install-guide.css">
+  <script src="/install-guide.js" defer></script>
+  <script src="/launch.js" defer></script>
+  <link rel="stylesheet" href="/site-language.css">
+  <script type="module" src="/site-language.js"></script>
+  <script src="/share.js" defer></script>
+  <link rel="stylesheet" href="/field-book.css">
+  <script type="module" src="/renewal-reminders.mjs"></script>
+</head>
+<body class="field-book">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="/" aria-label="AegisLet home"><img src="/icon.svg" width="42" height="42" alt=""><span>AegisLet<small>THE PROPERTY FIELD BOOK</small></span></a>
+    <nav aria-label="Main navigation"><a href="#checker">Free checker</a><a href="#reminders">Reminders</a><a href="#comparison">Why AegisLet</a><a href="#pricing">Pricing</a><a href="#checker-account" data-open-account>My reports</a><a class="nav-open" href="/app">Open my app <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="small-rule"></span> FOR UK HOLIDAY-LET HOSTS</p>
+        <h1 id="hero-title">Stay inspection-ready without the spreadsheet chaos.</h1>
+        <p class="hero-description">Check which safety records, permissions and changeover routines to review for your let. Then keep certificate details, renewal dates, photos and your next jobs in one property field book.</p>
+        <div class="actions"><a class="button" href="#checker">Check my property free <span aria-hidden="true">→</span></a><a class="text-link" href="#reminders">Set renewal reminders <span aria-hidden="true">↓</span></a></div>
+        <p class="fine-print">No card or account required to see your results. Checking does not start a trial.</p>
+      </div>
+      <div id="checker" class="audit-card" aria-labelledby="checker-title" role="region">
+      <p class="eyebrow">FREE MINI-AUDIT <span>STEP 1 OF 2</span></p>
+      <h2 id="checker-title">Get your nation-specific compliance checklist</h2>
+      <p>Answer four quick questions for a practical starting list of checks to review.</p>
+      <noscript><p>The interactive checker needs JavaScript. You can still read our <a href="/guides/holiday-let-compliance-record-keeping/">record-keeping guide</a>.</p></noscript>
+      <form id="checker-profile" class="checker-panel">
+        <div class="checker-grid">
+          <label>UK nation<select name="nation" required><option value="">Choose where the property is</option><option value="england">England</option><option value="wales">Wales</option><option value="scotland">Scotland</option><option value="ni">Northern Ireland</option></select></label>
+          <label>Property type<select name="type" required><option value="">Choose accommodation type</option><option value="entire">Whole cottage or house</option><option value="flat">Flat or apartment</option><option value="room">Room in your home</option><option value="other">Other paying-guest accommodation</option></select></label>
+          <label>Gas appliances or flues, including LPG?<select name="gas" required><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">I'm not sure</option></select></label>
+          <label>Wood burner or other solid-fuel appliance?<select name="solidFuel" required><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">I'm not sure</option></select></label>
+        </div>
+        <p class="fine-print">Use the nation where the property sits. The checker does not look up council boundaries, local planning decisions or property records. Republic of Ireland properties are outside this checker's scope.</p>
+        <button class="button" type="submit">Show my priority checks <span aria-hidden="true">→</span></button>
+      </form>
+      </div>
+    </section>
+    <div class="wrap checker-workflow">
+      <form id="checker-evidence" class="checker-panel" hidden>
+        <div id="priority-checklist" class="priority-checklist">
+          <h3 id="priority-title" tabindex="-1">Your priority checks</h3>
+          <p id="priority-meta"></p>
+          <ul id="priority-items"></ul>
+          <h4>Routine changeover checks</h4>
+          <ul><li>Review the water checks in your property's risk assessment before the next stay.</li><li>Record any faults, follow-up jobs and handoff instructions for the next changeover.</li></ul>
+          <p class="fine-print">Starting guide only. This is not legal advice or a compliance certificate.</p>
+          <button class="print-button" type="button" data-print-checklist>Print / Save PDF summary</button>
+        </div>
+        <p class="eyebrow">STEP 2 / WHAT DO YOU HOLD?</p><h3 id="evidence-title" tabindex="-1">Check your records</h3>
+        <p>Select “Yes” only if you hold current evidence for the requirement described, including any follow-up work. Unsure about validity or applicability? Choose “I'm not sure”.</p>
+        <div id="evidence-fields"></div>
+        <details class="audit-extras" id="audit-extras">
+          <summary>Add property-specific checks and renewal dates (optional)</summary>
+          <label>Property name<input name="propertyName" maxlength="120" placeholder="e.g. Harbour View Cottage"></label>
+          <fieldset class="evidence-question"><legend>Which features apply?</legend><div class="evidence-options" id="audit-features"></div></fieldset>
+          <fieldset class="evidence-question"><legend>Next dates from your records</legend><p>Use dates from your reports, review plans or policies. Leave a date blank if you still need to confirm it; the checker does not guess renewal intervals.</p><div class="checker-grid" id="audit-dates"></div></fieldset>
+        </details>
+        <p class="fine-print" id="evidence-status" role="status"></p>
+        <div class="actions"><button class="button" type="submit">Show my free results <span aria-hidden="true">→</span></button><button class="text-link" type="button" id="checker-back">Edit property details</button></div>
+      </form>
+      <section id="checker-results" class="checker-panel" aria-labelledby="report-title" hidden>
+        <p class="eyebrow">YOUR FREE REPORT / BASED ON YOUR ANSWERS</p><h3 id="report-title" tabindex="-1">Your evidence review</h3><p id="report-summary"></p><p id="report-meta" class="fine-print"></p><div id="report-items"></div>
+        <section class="report-item" id="report-features" hidden aria-labelledby="report-features-title"><h4 id="report-features-title">Property-specific follow-ups</h4><ul id="report-feature-list"></ul></section>
+        <section class="report-item" id="report-renewals" hidden aria-labelledby="report-renewals-title"><h4 id="report-renewals-title">Your renewal schedule</h4><p>These dates come from your answers and have not been verified. Calendar files include a 30-day alert; import them into your calendar and check its notification settings.</p><ul class="audit-renewals" id="report-renewal-list"></ul></section>
+        <aside class="checker-limitations"><strong>A starting point, not a compliance certificate.</strong><p>No documents, expiry dates or official registers have been verified. “Reported held” is your answer, not a pass. Local conditions, planning, registration, EPC applicability, water safety, insurance and other duties may also apply. Confirm the requirements with your council and qualified professionals. Check official guidance for updates.</p></aside>
+        <div class="actions"><button class="button" id="save-report" type="button">Create an account to save my report</button><button class="text-link" id="checker-restart" type="button">Review my answers</button><button class="print-button" type="button" data-print-checklist>Print / Save PDF summary</button></div><p id="save-status" role="status"></p>
+      </section>
+      <section id="checker-account" class="checker-panel" aria-labelledby="account-title" hidden>
+        <p class="eyebrow">YOUR REPORTS / FREE ACCOUNT</p><h3 id="account-title" tabindex="-1">Keep your next steps to hand.</h3><p>A free report account saves your mini-audits. It does not start the app trial or synchronise the existing app's device records.</p>
+        <div id="auth-controls"><form id="checker-auth-form"><div class="checker-grid"><label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label><label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label></div><p class="fine-print">At least 8 characters. By creating an account you acknowledge our <a href="/privacy.html">privacy agreement</a>. No marketing signup is required.</p><div class="actions"><button class="button" type="submit" name="action" value="signup">Create free account</button><button class="text-link" type="submit" name="action" value="login">Sign in instead</button><button class="text-link" id="forgot-password" type="button">Forgot password?</button></div></form></div>
+        <form id="checker-reset" hidden><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button class="button" type="submit">Set new password</button></form>
+        <p id="auth-status" role="status" aria-live="polite"></p>
+        <div id="account-signed-in" hidden><div class="actions"><a class="button" href="/app?workspace=account">Open synced workspace</a><button class="button" id="account-save" type="button">Save current report</button><button class="text-link" id="refresh-reports" type="button">Refresh saved reports</button><button class="text-link" id="account-logout" type="button">Sign out</button></div><h3>Saved reports</h3><p id="saved-status" role="status"></p><div id="saved-reports"></div></div>
+      </section>
+    </div>
+    <div class="field-strip"><div class="wrap"><div><strong>4 UK nations covered</strong><span>England, Wales, Scotland &amp; NI</span></div><div><strong>Core safety &amp; operations</strong><span>Checks, records and changeovers</span></div><div><strong>Reminders &amp; calendar export</strong><span>Track due dates and download .ics files</span></div><div><strong>7-day no-card trial</strong><span>Plans from £5/month for up to 10 lets</span></div></div></div>
+    <section class="wrap section" id="reminders" aria-labelledby="reminders-title">
+      <p class="eyebrow">RENEWALS &amp; CHANGEOVER REMINDERS</p>
+      <h2 id="reminders-title">Keep upcoming checks on your radar.</h2>
+      <p class="section-intro">Add a due date for a safety check, service or seasonal turnover. Download a calendar event to import into your calendar app and confirm its alert settings.</p>
+      <div class="reminders-grid">
+        <form class="checker-panel" id="reminder-form">
+          <p class="eyebrow">ADD A REMINDER</p>
+          <h3>Schedule a check or renewal</h3>
+          <label>Property name<input name="property" placeholder="e.g. Harbour View Cottage" maxlength="120" required></label>
+          <label>Check or renewal item<select name="title"><option>Annual Gas Safety Check (CP12)</option><option>EICR Electrical Inspection Review</option><option>Fire Risk Assessment &amp; Alarm Test</option><option>Legionella &amp; Water Outlet Check</option><option>Chimney Sweep &amp; Stove Service</option><option>Seasonal Changeover Prep</option></select></label>
+          <div class="checker-grid"><label>Due date<input type="date" name="date" required></label><label>Lead notice<select name="lead"><option value="14">14 days before</option><option value="30" selected>30 days before</option><option value="60">60 days before</option></select></label></div>
+          <div class="actions"><button class="button" type="submit" disabled>Save reminder <span aria-hidden="true">→</span></button><button class="print-button" id="reminder-download" type="button" disabled>Download .ics without saving</button></div>
+          <p id="reminder-download-status" class="fine-print" role="status"></p>
+        </form>
+        <div class="reminders-output">
+          <p class="fine-print">Reminders are stored online for this browser, separately from the app’s property records. They don’t sync across devices. AegisLet doesn’t send email or SMS alerts.</p>
+          <p id="reminder-status" role="status"></p>
+          <button class="print-button" id="reminder-retry" type="button" hidden>Retry loading reminders</button>
+          <ul id="reminder-list" class="reminder-list" aria-label="Saved reminders"></ul>
+          <noscript><p>Reminders require JavaScript.</p></noscript>
+        </div>
+      </div>
+    </section>
+    <section class="inside wrap section" id="inside" aria-labelledby="inside-title">
+      <div><p class="eyebrow">01 / LESS SCATTERED, MORE SORTED</p><h2 id="inside-title">A working record.<br>Not another pile of paperwork.</h2><p class="section-intro">Built around the practical jobs of looking after a holiday let, whether you manage one cottage or a growing portfolio.</p></div>
+      <div class="feature-list">
+        <article><span class="feature-number">01</span><div><h3>Know what you’ve recorded</h3><p>Work through gas, electrical, fire, insurance and other property checks. Keep certificate details and sign-offs with the property they belong to.</p></div></article>
+        <article><span class="feature-number">02</span><div><h3>Keep the photograph with the check</h3><p>Capture or upload property photographs, add a caption and attach them to the relevant section. Saving and viewing photos requires an internet connection.</p></div></article>
+        <article><span class="feature-number">03</span><div><h3>Give the next job a place</h3><p>Keep records of cleaning, maintenance, guest issues, inventory, certificate renewal dates and contractor bookings in Operations.</p></div></article>
+      </div>
+    </section>
+    <section class="comparison-section wrap section" id="comparison" aria-labelledby="comparison-title">
+      <div class="preview-heading"><div><p class="eyebrow">THE EVERYDAY DIFFERENCE</p><h2 id="comparison-title">AegisLet vs.<br>spreadsheets.</h2></div><p>A spreadsheet can hold a lot. A property field book gives the details, photographs and next jobs a consistent place.</p></div>
+      <div class="comparison-scroll" role="region" aria-labelledby="comparison-title" tabindex="0">
+        <table class="comparison-table">
+          <caption>Compare how you organise your holiday-let records</caption>
+          <thead><tr><th scope="col">The job</th><th scope="col">Spreadsheets &amp; scattered folders</th><th scope="col">AegisLet</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Certificate details</th><td>References and original documents may sit in separate files.</td><td>Keep certificate details and sign-offs together under each property.</td></tr>
+            <tr><th scope="row">Renewal dates</th><td>Dates need a consistent system and regular review to avoid being overlooked.</td><td>Record renewal dates and lead times in Operations, or <a href="#reminders">set a free reminder and export it to your calendar</a>.</td></tr>
+            <tr><th scope="row">Photo evidence</th><td>Match images in folders to the right property and check yourself.</td><td>Take or upload photographs with captions, attached to the property and relevant section.</td></tr>
+            <tr><th scope="row">Changeover days</th><td>Large sheets and separate folders can take more navigating on a small screen.</td><td>Share a checklist from Operations using a link that expires. Cleaners can open it without access to your workspace.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="comparison-note">App records stay in your usual browser unless you enable account sync. Photos need an internet connection. Keep original certificates separately and use calendar alerts for renewals; AegisLet does not send automatic reminders.</p>
+      <a class="text-link" href="#preview">Explore the sample workspace <span aria-hidden="true">↗</span></a>
+    </section>
+    <section class="preview-section" id="preview" aria-labelledby="preview-title">
+      <div class="wrap">
+        <div class="preview-heading"><div><p class="eyebrow">02 / A LOOK INSIDE</p><h2 id="preview-title">From the check<br>to the next job.</h2></div><p>This interactive sample shows the kind of records you can keep. It does not save data or start your trial.</p></div>
+        <div class="product-preview">
+          <aside class="preview-sidebar"><div class="preview-brand"><img src="/icon.svg" alt="" width="30" height="30"> AegisLet</div><span class="preview-property">HARBOUR VIEW COTTAGE</span><div class="preview-tabs" role="group" aria-label="Choose a sample section"><button type="button" class="selected" data-preview="compliance" aria-pressed="true">Compliance <span aria-hidden="true">↗</span></button><button type="button" data-preview="photos" aria-pressed="false">Photographs <span aria-hidden="true">↗</span></button><button type="button" data-preview="operations" aria-pressed="false">Operations <span aria-hidden="true">↗</span></button></div><p>Illustrative preview<br>Not a live workspace</p></aside>
+          <div class="preview-content" aria-live="polite" aria-atomic="true"><div class="preview-topline"><span id="preview-kicker">PROPERTY ASSURANCE</span><span class="sample-label">SAMPLE RECORDS</span></div><h3 id="preview-heading">Every check has a place.</h3><p id="preview-description">Record the details, then come back when you need them.</p><div id="preview-records"><div class="preview-row"><span><strong>Gas safety</strong><small>Certificate details and engineer sign-off</small></span><span class="record-status">Recorded</span></div><div class="preview-row"><span><strong>Fire safety</strong><small>Assessment, alarms and equipment checks</small></span><span class="record-status">Recorded</span></div><div class="preview-row"><span><strong>Electrical safety</strong><small>Inspection and certificate details</small></span><span class="record-status pending">To review</span></div></div><a class="text-link" href="/app">Start with your own property <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </div>
+    </section>
+    <section class="start-section wrap section" aria-labelledby="start-title"><div><p class="eyebrow">03 / YOUR FIRST TEN MINUTES</p><h2 id="start-title">Start small.<br>Build a useful record.</h2></div><ol class="start-steps"><li><span>1</span><div><h3>Add your first property</h3><p>Give it a name, an address and a region.</p></div></li><li><span>2</span><div><h3>Record one check</h3><p>Select the property and start with the certificate or check you already have to hand.</p></div></li><li><span>3</span><div><h3>Make it easy to return</h3><p>Bookmark the app or add it to your home screen on the device you use for your records.</p><button class="text-link" type="button" data-install-guide>Show me how to install <span aria-hidden="true">↗</span></button></div></li></ol></section>
+    <section class="season-section" id="seasonal-calendar" aria-labelledby="season-title"><div class="wrap section">
+      <div class="preview-heading"><div><p class="eyebrow">A YEAR IN THE PROPERTY FIELD BOOK</p><h2 id="season-title">Get ahead of<br>the busy season.</h2></div><p>A seasonal compliance calendar for planning the work. Use your actual reports, assessments and local requirements to set inspection dates.</p></div>
+      <ol class="season-timeline">
+        <li><span class="season-marker" aria-hidden="true">01</span><div><p class="eyebrow">SPRING / BEFORE REOPENING</p><h3>Make the first stay a prepared one.</h3><p>Review fire-safety actions, appliance condition and maintenance after the quieter months. Follow your water-risk assessment for reopening and little-used outlets.</p><a class="text-link" href="/guides/holiday-let-legionella-risk-assessment-uk/">Plan water-safety checks <span aria-hidden="true">↗</span></a></div></li>
+        <li><span class="season-marker" aria-hidden="true">02</span><div><p class="eyebrow">SUMMER / BETWEEN STAYS</p><h3>Keep the changeover record current.</h3><p>Check for damage, follow your alarm-testing plan and record defects or guest issues. Attach photos to the relevant section and assign the next maintenance job.</p><a class="text-link" href="/guides/holiday-cottage-maintenance-checklist/">Use the maintenance checklist <span aria-hidden="true">↗</span></a></div></li>
+        <li><span class="season-marker" aria-hidden="true">03</span><div><p class="eyebrow">AUTUMN / BEFORE THE COLD</p><h3>Book the work before the rush.</h3><p>Review heating and stove servicing, drainage and weather damage. Arrange competent help where needed and check that upcoming certificate dates have an owner and booking.</p><a class="text-link" href="/guides/how-to-track-holiday-cottage-gas-safety-certificates/">Organise gas-safety records <span aria-hidden="true">↗</span></a></div></li>
+        <li><span class="season-marker" aria-hidden="true">04</span><div><p class="eyebrow">WINTER / PROTECT &amp; REVIEW</p><h3>Look after the quieter weeks.</h3><p>Review frost protection, exposed pipes and insulation. Plan safe checks during vacancies, follow water-system controls and update next season’s maintenance list.</p><a class="text-link" href="/guides/holiday-let-compliance-record-keeping/">Keep the handover clear <span aria-hidden="true">↗</span></a></div></li>
+      </ol>
+      <aside class="renewal-note"><h3>Renewals follow the report, not the season.</h3><p>Where required, landlord gas-safety checks are normally annual. EICR and PAT intervals depend on the property, applicable rules and professional advice. Record the actual due dates in Operations and add separate calendar alerts, even when a renewal falls in peak season.</p><a class="text-link" href="/guides/holiday-let-eicr-electrical-certificate-requirements-uk/">Check EICR requirements <span aria-hidden="true">↗</span></a></aside>
+      <div class="actions"><a class="button" href="/app">Plan my next property job <span aria-hidden="true">↗</span></a><a class="text-link" href="#checker">Start with the free checker</a></div><p class="fine-print">Opening the app starts your seven-day trial. No card needed.</p>
+    </div></section>
+    <section class="host-feedback wrap section" id="host-feedback" aria-labelledby="feedback-title">
+      <div><p class="eyebrow">EARLY HOST FEEDBACK</p><h2 id="feedback-title">Your next changeover.<br>Your honest feedback.</h2><p class="section-intro">Already trying AegisLet? Tell us what helps at your property and what still takes too many steps.</p></div>
+      <div class="feedback-invitation"><p class="eyebrow">A NOTE FROM YOUR PROPERTY</p><h3>What worked in practice?</h3><p>Share which feature you used, the job it helped with and what you would change. A short note from a real working day is enough.</p><a class="button" href="mailto:figilifeorg@gmail.com?subject=AegisLet%20early%20host%20feedback">Share host feedback <span aria-hidden="true">↗</span></a><p class="feedback-small">Opens your email app. Please leave out guest details and sensitive property information. We’ll ask permission before publishing your words or attribution.</p></div>
+    </section>
+    <section class="pricing-section" id="pricing" aria-labelledby="pricing-title"><div class="wrap"><div class="pricing-heading"><div><p class="eyebrow">04 / ROOM FOR YOUR PORTFOLIO</p><h2 id="pricing-title">Try it first.<br>Choose your size.</h2></div><p>Seven days to explore the app, with no payment taken during your trial. Then choose the property allowance that fits your portfolio.</p></div><div class="price-list"><article><div><h3>Starter</h3><p>Up to 10 properties</p></div><p class="price">£5<span>/ month</span></p><a class="price-link" href="/app">Try Starter <span aria-hidden="true">↗</span></a></article><article><div><h3>Growth</h3><p>Up to 30 properties</p></div><p class="price">£14.99<span>/ month</span></p><a class="price-link" href="/app">Try Growth <span aria-hidden="true">↗</span></a></article><article><div><h3>Pro</h3><p>Unlimited properties</p></div><p class="price">£29.99<span>/ month</span></p><a class="price-link" href="/app">Try Pro <span aria-hidden="true">↗</span></a></article></div><p class="pricing-note">All trial links open the same seven-day trial; choose your paid plan inside the app. Subscription checkout is handled by Stripe. Cancel future renewals through your Stripe subscription email.</p></div></section>
+    <section class="questions wrap section" id="questions" aria-labelledby="questions-title"><div><p class="eyebrow">05 / BEFORE YOU START</p><h2 id="questions-title">The useful<br>things to know.</h2></div><div class="faq-list">
+      <details><summary>Is this an app or a website?</summary><p>It is a web app that runs in your browser on a phone, tablet or computer. You can also add it to your home screen in supported browsers. There is no App Store download required. Some browsers use separate storage for installed apps, so check your records appear after installation and retain your original browser workspace.</p><button class="text-link" type="button" data-install-guide>See installation instructions</button></details>
+      <details><summary>Where are my records saved?</summary><p>Without account sync, property and compliance records stay in this browser, while operations records and photographs are stored online for that browser workspace. Clearing browser data can remove access. With account sync enabled, these records are available after signing in and opening your synced workspace. Photographs and the synced workspace require an internet connection.</p></details>
+      <details><summary>Can I switch devices or share a workspace?</summary><p>To switch devices, enable sync from the device that already holds your properties. On the other device, sign in to the same AegisLet account and open the synced workspace. Sharing the website does not share your records. Use a changeover checklist link to share only the tasks you select.</p></details>
+      <details><summary>Does it certify that my property is compliant?</summary><p>No. AegisLet helps you organise the checks and records you enter; it does not inspect a property, verify a certificate or provide legal advice. Requirements vary by location and property. Check the rules that apply and consult qualified professionals where needed.</p></details>
+      <details><summary>When does the free trial start?</summary><p>The seven-day trial starts when you first open the app in your browser, not when you use the free checker, save reports, view this page or explore the sample. No card is needed to start. After the trial, existing records become view-only unless you subscribe.</p></details>
+    </div></section>
+    <section class="guides-section wrap section" id="guides" aria-labelledby="guides-title">
+      <div><p class="eyebrow">06 / NOTES FROM THE FIELD BOOK</p><h2 id="guides-title">Useful habits.<br>Better records.</h2><p class="guides-intro">Practical guides for looking after a holiday let. Start with the work, then give the paperwork a place.</p></div>
+      <div class="guide-list">
+        <article><p class="eyebrow">01 / RECORD KEEPING</p><h3><a href="/guides/holiday-let-compliance-record-keeping/">Holiday let compliance record keeping</a></h3><p>A workable filing system for certificate details, service reports, photographs and follow-up actions.</p><a class="text-link" href="/guides/holiday-let-compliance-record-keeping/">Read the record-keeping guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">02 / PROPERTY CARE</p><h3><a href="/guides/holiday-cottage-maintenance-checklist/">Holiday cottage maintenance checklist</a></h3><p>A printable starting point for changeovers, routine maintenance and seasonal checks.</p><a class="text-link" href="/guides/holiday-cottage-maintenance-checklist/">Read the maintenance checklist <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">03 / FIRE SAFETY</p><h3><a href="/guides/uk-holiday-let-fire-safety-checklist/">UK Holiday Let Fire Safety Checklist: What Owners Need to Track</a></h3><p>A practical UK holiday let fire safety checklist covering risk assessments, alarm testing, electrical checks and the records owners need to keep.</p><a class="text-link" href="/guides/uk-holiday-let-fire-safety-checklist/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">04 / GAS SAFETY</p><h3><a href="/guides/how-to-track-holiday-cottage-gas-safety-certificates/">How to Track Holiday Cottage Gas Safety Certificates &amp; Records</a></h3><p>Learn how to track holiday cottage gas safety certificates, annual check dates, engineer details and follow-up work without losing the original records.</p><a class="text-link" href="/guides/how-to-track-holiday-cottage-gas-safety-certificates/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">05 / SOFTWARE &amp; RECORDS</p><h3><a href="/guides/holiday-let-compliance-software-uk/">Holiday Let Compliance Software UK: Organising Your Property Records</a></h3><p>A practical guide to holiday let compliance software in the UK: organise certificate details, check dates, maintenance and follow-up work with AegisLet.</p><a class="text-link" href="/guides/holiday-let-compliance-software-uk/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">06 / SCOTTISH LICENSING</p><h3><a href="/guides/scotland-short-term-let-licensing-rules/">Scotland Short Term Let Licensing Rules: An Owner’s Guide</a></h3><p>Understand Scotland short term let licensing rules, planning checks, safety evidence and the property records to organise before applying or renewing.</p><a class="text-link" href="/guides/scotland-short-term-let-licensing-rules/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">07 / WELSH PLANNING</p><h3><a href="/guides/wales-holiday-let-planning-permission/">Wales Holiday Let Planning Permission: What Owners Should Check</a></h3><p>A practical guide to Wales holiday let planning permission, C3, C5 and C6 use classes, Article 4 directions and the records owners should keep.</p><a class="text-link" href="/guides/wales-holiday-let-planning-permission/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">08 / ENGLISH PLANNING</p><h3><a href="/guides/england-holiday-let-90-day-rule/">England Holiday Let 90 Day Rule: Where It Applies</a></h3><p>Understand the England holiday let 90 day rule: Greater London’s planning exception, the annual limit and the local checks owners need elsewhere.</p><a class="text-link" href="/guides/england-holiday-let-90-day-rule/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">09 / WATER SAFETY</p><h3><a href="/guides/holiday-let-legionella-risk-assessment-uk/">Holiday Let Legionella Risk Assessment UK: A Practical Guide</a></h3><p>Plan a holiday let Legionella risk assessment in the UK, manage stagnant water between stays and keep clear water-safety checks and action records.</p><a class="text-link" href="/guides/holiday-let-legionella-risk-assessment-uk/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">10 / APPLIANCE SAFETY</p><h3><a href="/guides/pat-testing-requirements-holiday-cottages/">PAT Testing Requirements for Holiday Cottages: An Owner’s Guide</a></h3><p>Understand PAT testing requirements for holiday cottages, risk-based inspection intervals, Scottish licensing conditions and useful appliance safety records.</p><a class="text-link" href="/guides/pat-testing-requirements-holiday-cottages/">Read the guide <span aria-hidden="true">↗</span></a></article>
+        <article><p class="eyebrow">11 / ELECTRICAL SAFETY</p><h3><a href="/guides/holiday-let-eicr-electrical-certificate-requirements-uk/">Holiday Let EICR Electrical Certificate Requirements UK</a></h3><p>Understand holiday let EICR electrical certificate requirements in the UK, inspection intervals, report findings and how to track remedial work and renewal dates.</p><a class="text-link" href="/guides/holiday-let-eicr-electrical-certificate-requirements-uk/">Read the guide <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </section>
+    <section class="final-cta wrap"><div><p class="eyebrow">A CLEARER RECORD OF THE WORK YOU DO.</p><h2>Your next check<br>starts here.</h2></div><div><a class="button" href="#checker">Check my property free <span aria-hidden="true">↗</span></a><p>Free results first. Save your report when you’re ready.</p></div></section>
+  </main>
+  <footer class="site-footer wrap"><div><a class="brand" href="/">AegisLet</a><p>Property records for the UK &amp; Ireland.</p></div><div class="footer-links"><a href="/app">Open the app</a><a href="/privacy.html">Privacy agreement</a><a href="mailto:figilifeorg@gmail.com">figilifeorg@gmail.com</a><div class="share-control"><button class="share-button" type="button" data-share-page><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>Share AegisLet</button><span class="share-feedback" role="status"></span><input class="share-url" type="text" readonly aria-label="Link to copy" hidden></div></div>
+    <div class="footer-language"><div data-language-selector></div></div>
+    <p class="footer-note">An organisational tool, not a compliance certification service.</p>
+  </footer>
+</body>
+</html>

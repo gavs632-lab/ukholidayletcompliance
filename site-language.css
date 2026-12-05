@@ -1,0 +1,10 @@
+.site-language-panel { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: #183b45; }
+#language-setting { max-width: min(100%, 280px); padding: 8px 12px; border: 1px solid #a6b9b5; border-radius: 6px; background: #fff; color: #183b45; font: inherit; }
+#language-setting:focus-visible { outline: 2px solid #183b45; outline-offset: 3px; }
+.translation-notice { flex-basis: 100%; font-size: 12px; line-height: 1.5; color: #475569; max-width: 780px; padding-block: 6px; }
+.translation-notice p { margin: 4px 0; }
+.translation-notice a { text-decoration: underline; }
+#translation-provider:empty { display: none; }
+/* The site selector controls translation; retain the provider's attribution. */
+#translation-provider select { display: none; }
+[dir="rtl"] .site-language-panel, [dir="rtl"] .translation-notice { text-align: right; }
