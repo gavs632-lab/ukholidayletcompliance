@@ -907,7 +907,7 @@ function renderHomepageHtml() {
   <footer>
     <div class="container">
       <strong>AegisLet</strong> · UK Holiday-Let Compliance, Due-Date Calculator &amp; Changeover Field Book (England, Wales, Scotland &amp; Northern Ireland).<br />
-      Contact: <a href="mailto:hello@ukholidayletcompliance.co.uk">hello@ukholidayletcompliance.co.uk</a> ·
+      Contact: <a href="mailto:figilifeorg@gmail.com">figilifeorg@gmail.com</a> ·
       An organisational tool, not a compliance certification service or legal advice.
     </div>
   </footer>
