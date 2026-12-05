@@ -1,0 +1,22 @@
+[build]
+  command = "npm install && npm run build"
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/audit-summary"
+  to = "/.netlify/functions/api/audit-summary"
+  status = 200
+
+[[redirects]]
+  from = "/changeover"
+  to = "/.netlify/functions/api/changeover"
+  status = 200
