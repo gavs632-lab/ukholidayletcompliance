@@ -6,6 +6,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { expenseCsv, normaliseExpense } from '../expense-ledger.mjs';
 import * as workspaceRecords from '../workspace-records.mjs';
+import * as hostingRecords from '../hosting-records.mjs';
 
 const entry = { expenseDate: '2028-02-29', expenseType: 'Repairs & Maintenance', amount: '17.29' };
 
@@ -37,6 +38,12 @@ async function operationsFixture() {
   const db = {
     insert: () => ({ values: values => ({
       returning: async () => { rows.push(values); return [values]; },
+      onConflictDoUpdate: ({set}) => ({returning: async () => {
+        const existing = rows.find(row => row.id === values.id);
+        if (existing) return [Object.assign(existing, set)];
+        rows.push(values);
+        return [values];
+      }}),
       onConflictDoNothing: () => ({ returning: async () => values.filter(value => {
         if (rows.some(row => row.id === value.id)) return false;
         rows.push(value);
@@ -45,12 +52,14 @@ async function operationsFixture() {
     }) }),
     select: () => ({ from: () => ({ where: filter => ({ orderBy: async () => rows.filter(filter) }) }) }),
     delete: () => ({ where: async filter => { rows.splice(0, rows.length, ...rows.filter(row => !filter(row))); } }),
+    update: () => ({set: changes => ({where: filter => ({returning: async () => rows.filter(filter).map(row => Object.assign(row, changes))})})}),
   };
   const dependencies = {
     'node:crypto': { createHash },
     'drizzle-orm': { eq: (field, value) => row => row[field] === value, and: (...filters) => row => filters.every(filter => filter(row)), desc: field => field },
     '../../db/index.js': { db }, '../../db/schema.js': { operationRecords },
     '../../expense-ledger.mjs': { normaliseExpense }, '../../workspace-records.mjs': workspaceRecords,
+    '../../hosting-records.mjs': hostingRecords,
     '../lib/workspace-owner.mjs': {
       workspaceOwner: req => req.headers.get('x-test-workspace'),
       linkedWorkspace: owner => ({properties:[{id: owner === 'owner-one' ? 'cottage-one' : 'cottage-two'}]}),
@@ -105,4 +114,41 @@ test('renewal batches validate every date, respect account property scope and ca
   assert.deepEqual(await created.json(), {added:2, skipped:0});
   assert.deepEqual(await (await post({...payload, leadTime:60})).json(), {added:0, skipped:2});
   assert.deepEqual(rows.map(row => [row.ownerKey, row.dueDate, row.details.leadTime]), schedule.map(item => ['owner-one', item.dueDate, '30 days before']));
+});
+
+test('hosting drafts update in place and remain scoped to the owner and property', async () => {
+  const {request, rows} = await operationsFixture();
+  const draft = {propertyId:'cottage-one', category:'guidebook', title:'Welcome', details:{arrival:'From 3 pm', rules:'', essentials:'', departure:'', unrelated:'removed'}};
+  const create = (body, owner = 'owner-one') => request('POST', {body, owner, account:owner});
+  const original = await (await create(draft)).json();
+  const updated = await (await create({...draft, details:{...draft.details, departure:'By 10 am'}})).json();
+  assert.equal(original.id, updated.id);
+  assert.deepEqual(updated.details, {arrival:'From 3 pm', rules:'', essentials:'', departure:'By 10 am'});
+  assert.equal((await create(draft, 'owner-two')).status, 404);
+  assert.equal(rows.length, 1);
+  assert.deepEqual(await (await request('GET', {owner:'owner-two', query:'?propertyId=cottage-one'})).json(), []);
+});
+
+test('hosting financial and evidence fields validate amounts, dates and minimum stays', async () => {
+  const {request} = await operationsFixture();
+  const income = {propertyId:'cottage-one', category:'income', title:'Payout', dueDate:'2028-02-29', details:{amount:'110.25', notes:''}};
+  assert.equal((await request('POST', {body:{...income, dueDate:'2027-02-29'}})).status, 422);
+  assert.equal((await request('POST', {body:{...income, details:{...income.details, amount:'0.001'}}})).status, 422);
+  const saved = await request('POST', {body:income});
+  assert.equal(saved.status, 201);
+  assert.equal((await saved.json()).details.amountPence, '11025');
+  const {normaliseHostingRecord} = hostingRecords;
+  assert.equal(normaliseHostingRecord('booking','Headline',{amount:'99.00',minimumNights:'0',description:'A stay'}), null);
+  assert.equal(normaliseHostingRecord('booking','Headline',{amount:'99.00',minimumNights:'2',description:'A stay'}).details.ratePence, '9900');
+  assert.equal(normaliseHostingRecord('damage','Incident',{amount:'',notes:'Broken chair',evidence:'chair.jpg'},'2028-03-31').details.costPence, '0');
+});
+
+test('jobs can move from scheduled to in progress to complete', async () => {
+  const {request} = await operationsFixture();
+  const created = await request('POST', {body:{propertyId:'cottage-one', category:'cleaners', title:'Changeover'}});
+  const {id} = await created.json();
+  for (const status of ['in-progress','complete','open']) {
+    const updated = await request('PATCH', {query:`?id=${id}`, body:{status}});
+    assert.equal((await updated.json()).status, status);
+  }
 });

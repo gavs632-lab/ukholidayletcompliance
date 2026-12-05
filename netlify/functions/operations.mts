@@ -4,6 +4,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { operationRecords } from "../../db/schema.js";
 import { normaliseExpense } from '../../expense-ledger.mjs';
+import { hostingCategories, normaliseHostingRecord } from '../../hosting-records.mjs';
 import { linkedWorkspace, workspaceOwner } from '../lib/workspace-owner.mjs';
 import { validPropertyId, validSchedule } from '../../workspace-records.mjs';
 
@@ -33,6 +34,20 @@ export default async (req: Request) => {
     if (req.method === "POST") {
       const body = await req.json().catch(() => null);
       if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid record' }, 422);
+      if (hostingCategories.includes(body.category)) {
+        const {propertyId, category} = body;
+        const entry = normaliseHostingRecord(category, body.title, body.details, body.dueDate);
+        if (!validPropertyId(propertyId) || !entry) return json({error: 'Check the required fields, dates and amounts.'}, 422);
+        if (req.headers.has('x-aegislet-account')) {
+          const workspace = await linkedWorkspace(ownerKey);
+          if (!workspace?.properties.some(property => property.id === propertyId)) return json({error: 'This property is not in your account workspace.'}, 404);
+        }
+        const singleton = category === 'guidebook' || category === 'booking';
+        const id = singleton ? createHash('sha256').update(JSON.stringify([ownerKey, propertyId, category])).digest('hex') : crypto.randomUUID();
+        const insert = db.insert(operationRecords).values({id, ownerKey, propertyId, category, ...entry});
+        const [record] = await (singleton ? insert.onConflictDoUpdate({target: operationRecords.id, set: entry}) : insert).returning(publicColumns);
+        return json(record, singleton ? 200 : 201);
+      }
       if (body.category === 'renewals' && Object.hasOwn(body, 'schedule')) {
         const {propertyId, schedule, leadTime} = body;
         if (!validPropertyId(propertyId) || !validSchedule(schedule) || ![14, 30, 60, 90].includes(leadTime)) {
@@ -77,7 +92,7 @@ export default async (req: Request) => {
     const match = and(eq(operationRecords.id as any, id), eq(operationRecords.ownerKey as any, ownerKey)) as any;
     if (req.method === "PATCH") {
       const body = await req.json() as { status?: string };
-      const status = body.status === "complete" ? "complete" : "open";
+      const status = body.status === 'complete' || body.status === 'in-progress' ? body.status : 'open';
       const [record] = await db.update(operationRecords).set({ status }).where(match).returning(publicColumns);
       return record ? json(record) : json({ error: "Not found" }, 404);
     }
