@@ -115,6 +115,7 @@
     .ops-record h4 { font-weight:800; color:var(--ink); }
     .ops-meta { margin-top:5px; color:var(--muted); font-size:12px; line-height:1.5; }
     .ops-actions { display:flex; gap:6px; align-items:start; }
+    .ops-record .ops-actions { flex-wrap:wrap; justify-content:flex-end; }
     .ops-actions button { padding:5px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--navy); font-size:11px; font-weight:700; }
     .ops-handoff { margin-top:18px; }
     .ops-handoff summary { cursor:pointer; color:var(--navy); font-weight:800; }
@@ -134,6 +135,11 @@
     #expense-export { padding:8px 12px; font-size:12px; }
     #expense-export:disabled { opacity:.55; cursor:not-allowed; }
     .expense-amount { font-variant-numeric:tabular-nums; }
+    .hosting-summary { margin-top:14px; padding:12px; border-radius:10px; background:#f1f5ef; }
+    .hosting-summary dl { display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:8px; }
+    .hosting-summary dd { color:var(--navy); font-weight:800; }
+    .hosting-preview { overflow-wrap:anywhere; }
+    .hosting-preview p { white-space:pre-wrap; }
     .guest-sheet { border-top:5px solid var(--navy); overflow-wrap:anywhere; }
     .guest-sheet h3, .guest-sheet h4 { color:var(--navy); }
     .guest-sheet h4 { margin-bottom:4px; font-weight:800; }
@@ -479,6 +485,7 @@
       <div id="ops-property" class="ops-property">Select a property to begin</div>
     </div>
     <nav id="ops-nav" class="ops-nav" aria-label="Operations pages"></nav>
+    <div class="ops-actions mb-4"><button id="hosting-export" type="button" disabled>Download property operations summary (.txt)</button></div>
     <div class="ops-layout" id="ops-records">
       <form id="ops-form" class="ops-form">
         <div class="ops-kicker" id="ops-form-kicker">New record</div>
@@ -492,7 +499,18 @@
         <div class="ops-actions mt-3"><button id="ops-refresh" type="button">Refresh saved records</button></div>
         <div class="ops-actions mt-3" id="expense-actions" hidden>
           <strong id="expense-total" class="expense-amount"></strong>
-          <button id="expense-export" type="button" disabled>Download CSV</button>
+          <button id="expense-export" type="button" disabled>Download expense CSV</button>
+        </div>
+        <section class="hosting-summary" id="hosting-finances" aria-label="Property cash summary" hidden>
+          <label>Calendar period <select id="hosting-period"><option value="">All dates</option></select></label>
+          <p class="ops-meta">The ledger and expense CSV follow this filter.</p>
+          <dl><div><dt>Income</dt><dd id="hosting-income"></dd></div><div><dt>Expenses</dt><dd id="hosting-expenses"></dd></div><div><dt>Net</dt><dd id="hosting-net"></dd></div></dl>
+        </section>
+        <div id="hosting-message-controls" class="ops-fields" hidden>
+          <label>Message stage <select id="hosting-stage"><option value="arrival">Pre-arrival</option><option value="checkin">Check-in day</option><option value="departure">Check-out</option></select></label>
+          <label>Guest first name (optional)<input id="hosting-guest" maxlength="80" autocomplete="off"></label>
+          <div class="ops-actions"><button id="hosting-copy" type="button">Copy message</button></div>
+          <p id="hosting-copy-status" role="status"></p>
         </div>
         <div id="ops-list" class="ops-list"></div>
       </section>
@@ -632,6 +650,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initialiseAppControls();
   document.getElementById('getting-started').open = !appState.properties.length;
   renderOperationsPage();
+  if (location.hash === '#operations') document.querySelector('[data-tab="operations"]').click();
   if (!localStorage.getItem('hl-privacy-accepted')) openPrivacy(true);
   else if (new URLSearchParams(location.search).has('privacy')) openPrivacy(false);
 });
@@ -827,6 +846,7 @@ function applyLockState() {
 
   // Disable ALL inputs & checkboxes
   document.querySelectorAll('.tab-content input, .tab-content select, .tab-content textarea').forEach(el => {
+    if (Object.hasOwn(el.dataset, 'viewOnlyControl')) return;
     el.disabled = true;
     el.style.opacity = '0.5';
   });
@@ -1074,7 +1094,7 @@ function renderOperationsPage() {
   document.getElementById('guest-pack').hidden=!isGuestPack;
   renderGuestPack();
   updateChangeoverPanel();
-  if(isGuestPack){ document.getElementById('ops-handoff').hidden=true; return; }
+  if(isGuestPack){ document.getElementById('ops-handoff').hidden=true; updateHostingControls(); return; }
   const page=operationsPages[operationsState.category];
   document.getElementById('ops-form-title').textContent=page.form;
   document.getElementById('ops-list-title').textContent=page.list;
@@ -1083,9 +1103,10 @@ function renderOperationsPage() {
   guidance.textContent=page.guidance||''; guidance.hidden=!page.guidance;
   document.getElementById('ops-fields').innerHTML=page.fields.map(([name,label,type,placeholder,required=false])=>{
     if(type==='select') return `<label>${label}<select name="${name}" required><option value="">Choose…</option>${placeholder.split('|').map(option=>`<option>${option}</option>`).join('')}</select></label>`;
-    if(type==='textarea') return `<label>${label}<textarea name="${name}" rows="3" placeholder="${placeholder}"></textarea></label>`;
-    return `<label>${label}<input name="${name}" type="${type}" ${name==='title'||required?'required':''} ${name==='title'?'maxlength="180"':name==='amount'?'min="0.01" max="9999999.99" step="0.01"':''} placeholder="${placeholder}"></label>`;
+    if(type==='textarea') return `<label>${label}<textarea name="${name}" rows="3" ${Object.hasOwn(hostingPages,operationsState.category)?'maxlength="2000"':''} ${required?'required':''} placeholder="${placeholder}"></textarea></label>`;
+    return `<label>${label}<input name="${name}" type="${type}" ${name==='title'||required?'required':''} ${name==='title'?'maxlength="180"':name==='amount'?`min="${operationsState.category==='damage'?0:0.01}" max="9999999.99" step="0.01"`:name==='minimumNights'?'min="1" max="999" step="1"':''} placeholder="${placeholder}"></label>`;
   }).join('');
+  hydrateHostingForm();
   document.getElementById('ops-form').classList.toggle('opacity-50',!p);
   renderOperationsList();
 }
@@ -1106,6 +1127,7 @@ async function loadOperations(renderPage=true) {
   const requestId=++operationsLoad;
   operationsState.propertyId=p?.id;
   operationsState.records=[]; operationsState.offline=false; operationsState.loading=!!p;
+  if(renderPage)resetHostingContext();
   if(renderPage)renderOperationsPage();
   else renderOperationsList();
   if(!p)return;
@@ -1117,7 +1139,7 @@ async function loadOperations(renderPage=true) {
   operationsState.records=records; operationsState.offline=offline;
   if(offline)showToast(accountWorkspaceMode ? 'Could not load account records. Check your connection or sign-in.' : 'Showing saved device copy — connection unavailable');
   else if(!renderPage)showToast('Saved operations records refreshed');
-  operationsState.loading=false; cacheOperations(); renderOperationsList();
+  operationsState.loading=false; cacheOperations(); hydrateHostingForm(); renderOperationsList();
 }
 document.getElementById('ops-refresh').addEventListener('click',()=>loadOperations(false));
 const guestPackForm=document.getElementById('guest-pack-form');
@@ -1161,7 +1183,7 @@ guestPackForm.addEventListener('submit',event=>{
 });
 const expenseCurrency=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
 const formatExpense=pence=>expenseCurrency.format(Number(pence)/100);
-const expenseRecords=()=>operationsState.records.filter(record=>record.category==='expenses')
+const expenseRecords=()=>operationsState.records.filter(record=>record.category==='expenses'&&inHostingPeriod(record))
   .sort((first,second)=>second.details.expenseDate.localeCompare(first.details.expenseDate));
 document.getElementById('expense-export').addEventListener('click',async()=>{
   const p=getActiveProp();
@@ -1187,18 +1209,21 @@ function renewalLeadTime(record) {
   return `<p class="renewal-lead ${reached && record.status !== 'complete' ? 'is-due' : ''}">${reached && record.status !== 'complete' ? 'Action due · ' : ''}Arrange renewal from ${escapeText(date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</p>`;
 }
 function renderOperationsList() {
+  updateHostingControls();
   if(operationsState.category==='guestPack')return;
   const list=document.getElementById('ops-list'); if(!list)return;
   const property=getActiveProp();
   const isLedger=operationsState.category==='expenses';
+  const isHosting=Object.hasOwn(hostingPages,operationsState.category);
   const busy=operationsState.loading||!!operationsState.saving;
   document.getElementById('ops-refresh').disabled=!property||busy;
   const save=document.getElementById('save-ops-btn');
-  save.disabled=!property||appState.trialLocked||busy||(isLedger&&operationsState.offline);
+  save.disabled=!property||appState.trialLocked||busy||((isLedger||isHosting)&&operationsState.offline);
   save.textContent=operationsState.saving?'Saving…':operationsPages[operationsState.category].action;
   document.getElementById('expense-actions').hidden=!isLedger||!property||operationsState.loading||operationsState.offline;
   if(operationsState.loading){ document.getElementById('ops-count').textContent='Loading…'; list.innerHTML='<div class="ops-empty">Loading property records…</div>'; return; }
-  if(isLedger&&operationsState.offline){ document.getElementById('ops-count').textContent='Unavailable'; list.innerHTML='<div class="ops-empty">The expense ledger needs a connection. Reconnect, then refresh saved records.</div>'; return; }
+  if((isLedger||isHosting)&&operationsState.offline){ document.getElementById('ops-count').textContent='Unavailable'; list.innerHTML='<div class="ops-empty">These records need a connection. Reconnect, then refresh saved records.</div>'; return; }
+  if(isHosting&&property){ renderHostingList(list); return; }
   if(isLedger&&property){
     const records=expenseRecords();
     document.getElementById('ops-count').textContent=`${records.length} ${records.length===1?'expense':'expenses'}`;
@@ -1211,20 +1236,31 @@ function renderOperationsList() {
   document.getElementById('ops-count').textContent=`${records.length} ${records.length===1?'record':'records'}`;
   if(!getActiveProp()){ list.innerHTML='<div class="ops-empty">Select a property from My Properties to manage its operations.</div>'; return; }
   if(!records.length){ list.innerHTML='<div class="ops-empty"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5h14v14H5zM8 2.5v6M16 2.5v6M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5"/></svg>No records here yet. Use the form to add the first one.</div>'; return; }
-  list.innerHTML=records.map(record=>{ const fields=operationsPages[record.category]?.fields||[]; const details=Object.entries(record.details||{}).filter(([,value])=>value).map(([key,value])=>`${fields.find(([name])=>name===key)?.[1].replace(/ \*$/,'')||key.replace(/([A-Z])/g,' $1')}: ${value}`).join(' · '); const actions=appState.trialLocked?'':`<div class="ops-actions"><button onclick="toggleOperation('${record.id}','${record.status==='complete'?'open':'complete'}')">${record.status==='complete'?'Reopen':'Complete'}</button><button onclick="deleteOperation('${record.id}')" aria-label="Delete record">Delete</button></div>`; return `<article class="ops-record ${record.status==='complete'?'complete':''}"><div><h4>${escapeText(record.title)}</h4><div class="ops-meta">${record.dueDate?`${record.category==='multifuel'?'Next service due':'Due'} ${escapeText(new Date(record.dueDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}${details?' · ':''}`:''}${escapeText(details)}</div>${renewalLeadTime(record)}</div>${actions}</article>`; }).join('');
+  list.innerHTML=records.map(record=>{
+    const fields=operationsPages[record.category]?.fields||[];
+    const details=Object.entries(record.details||{}).filter(([,value])=>value).map(([key,value])=>`${fields.find(([name])=>name===key)?.[1].replace(/ \*$/,'')||key.replace(/([A-Z])/g,' $1')}: ${value}`).join(' · ');
+    const isJob=['cleaners','maintenance','contractors'].includes(record.category);
+    const complete=record.status==='complete';
+    const status=isJob?`<p class="ops-meta">${complete?'Completed':record.status==='in-progress'?'In progress':'Scheduled'}</p>`:'';
+    const start=isJob&&record.status==='open'?`<button type="button" onclick="toggleOperation('${record.id}','in-progress')">Start</button>`:'';
+    const actions=appState.trialLocked?'':`<div class="ops-actions">${start}<button type="button" onclick="toggleOperation('${record.id}','${complete?'open':'complete'}')">${complete?'Reopen':'Complete'}</button><button type="button" onclick="deleteOperation('${record.id}')" aria-label="Delete record">Delete</button></div>`;
+    const date=record.dueDate?`${record.category==='multifuel'?'Next service due':'Due'} ${escapeText(new Date(record.dueDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}`:'';
+    return `<article class="ops-record ${complete?'complete':''}"><div><h4>${escapeText(record.title)}</h4>${status}<div class="ops-meta">${[date,escapeText(details)].filter(Boolean).join(' · ')}</div>${renewalLeadTime(record)}</div>${actions}</article>`;
+  }).join('');
 }
 document.getElementById('ops-form').addEventListener('submit',async event=>{
   event.preventDefault(); const p=getActiveProp(); if(!p||appState.trialLocked||operationsState.saving||operationsState.loading)return;
   const form=event.currentTarget;
   const category=operationsState.category;
-  if(category==='guestPack'||(category==='expenses'&&operationsState.offline))return;
+  const isHosting=Object.hasOwn(hostingPages,category);
+  if(category==='guestPack'||((isHosting||category==='expenses')&&operationsState.offline))return;
   const data=Object.fromEntries(new FormData(form)); const {title,dueDate,...details}=data;
   operationsState.saving=true; renderOperationsList();
-  try { const record=await operationsRequest('/api/operations',{method:'POST',body:JSON.stringify({propertyId:p.id,category,title,dueDate,details})}); if(getActiveProp()?.id===p.id){ if(!operationsState.records.some(saved=>saved.id===record.id))operationsState.records.unshift(record); cacheOperations(); if(operationsState.category===category)form.reset(); } showToast(category==='expenses'?'Expense saved':category==='multifuel'?'Multi-fuel service record saved':'Operations record saved'); }
-  catch(error) { showToast(category==='expenses'?`Could not save expense: ${error.message}`:'Could not save — check your connection'); }
+  try { const record=await operationsRequest('/api/operations',{method:'POST',body:JSON.stringify({propertyId:p.id,category,title,dueDate,details})}); if(getActiveProp()?.id===p.id){ operationsState.records=[record,...operationsState.records.filter(saved=>saved.id!==record.id)]; cacheOperations(); if(operationsState.category===category){form.reset(); hydrateHostingForm();} } showToast(category==='expenses'?'Expense saved':category==='multifuel'?'Multi-fuel service record saved':'Operations record saved'); }
+  catch(error) { showToast(isHosting||category==='expenses'?`Could not save: ${error.message}`:'Could not save — check your connection'); }
   finally { operationsState.saving=false; renderOperationsList(); }
 });
-function cacheOperations(){ const p=getActiveProp(); if(p&&!accountWorkspaceMode)try{ localStorage.setItem(`hl-ops-cache-${p.id}`,JSON.stringify(operationsState.records.filter(record=>record.category!=='expenses'))); }catch{} }
+function cacheOperations(){ const p=getActiveProp(); if(p&&!accountWorkspaceMode)try{ localStorage.setItem(`hl-ops-cache-${p.id}`,JSON.stringify(operationsState.records.filter(record=>record.category!=='expenses'&&!Object.hasOwn(hostingPages,record.category)))); }catch{} }
 async function toggleOperation(id,status){ if(appState.trialLocked)return; try{ const updated=await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({status})}); operationsState.records=operationsState.records.map(r=>r.id===id?updated:r); cacheOperations(); renderOperationsList(); }catch{showToast('Could not update this record');} }
 async function deleteOperation(id){
   const propertyId=getActiveProp()?.id;
@@ -1232,7 +1268,7 @@ async function deleteOperation(id){
   if(!propertyId||appState.trialLocked||!confirm(isExpense?'Delete this expense?':'Delete this operations record?'))return;
   try{
     await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'DELETE'});
-    if(getActiveProp()?.id===propertyId){ operationsState.records=operationsState.records.filter(record=>record.id!==id); cacheOperations(); renderOperationsList(); }
+    if(getActiveProp()?.id===propertyId){ operationsState.records=operationsState.records.filter(record=>record.id!==id); cacheOperations(); hydrateHostingForm(); renderOperationsList(); }
     showToast(isExpense?'Expense deleted':'Record deleted');
   }catch{showToast('Could not delete this record');}
 }
@@ -1246,6 +1282,7 @@ function setVal(id,v) { const el=document.getElementById(id); if(el)el.value=v||
 </script>
 <script src="/photos.js"></script>
 <script src="/changeover-host.js"></script>
+<script src="/hosting-tools.js"></script>
 <script src="/workspace-tools.js"></script>
 <script src="/workspace-sync.js"></script>
 </body>

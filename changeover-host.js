@@ -74,7 +74,7 @@ document.getElementById('handoff-import').addEventListener('click', () => {
     handoffStatus.textContent = 'Wait for this property’s records to load, or enter tasks directly.';
     return;
   }
-  const titles = operationsState.records.filter(record => record.category === 'maintenance' && record.status === 'open')
+  const titles = operationsState.records.filter(record => record.category === 'maintenance' && record.status !== 'complete')
     .map(record => record.title.replace(/\s+/g, ' ').trim()).filter(Boolean);
   if (!titles.length) {
     handoffStatus.textContent = 'No open maintenance tasks. You can enter your own checklist above.';
