@@ -5,19 +5,13 @@ publish = "."
 skip_processing = true
 
 [[redirects]]
-from = "/"
-to = "/landing.html"
-status = 200
-force = true
-
-[[redirects]]
 from = "/app"
-to = "/index.html"
+to = "/workspace.html"
 status = 200
 
 [[redirects]]
 from = "/app/"
-to = "/index.html"
+to = "/workspace.html"
 status = 200
 
 [[redirects]]
