@@ -4,28 +4,10 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { syncedWorkspaces } from '../../db/schema.js';
 import { deviceKey } from '../lib/workspace-owner.mjs';
+import { isWorkspaceObject as isObject, validProperties, workspaceMaxBytes } from '../../workspace-records.mjs';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
-const sections = ['checklist', 'gas', 'electrical', 'unvented', 'fire', 'insurance', 'legionella', 'radon', 'epc', 'utilities'];
 const revisionPattern = /^[a-f0-9-]{36}$/;
-const maxBytes = 1_000_000;
-const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
-const isText = (value: unknown, limit: number) => typeof value === 'string' && value.length <= limit && !value.includes('\0');
-
-function validProperties(value: unknown): value is Record<string, unknown>[] {
-  if (!Array.isArray(value) || value.length > 500) return false;
-  const ids = new Set<string>();
-  return value.every(property => {
-    if (!isObject(property) || typeof property.id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(property.id) || ids.has(property.id)) return false;
-    if (!isText(property.name, 2000) || !isText(property.address, 4000) || !isText(property.region, 80)) return false;
-    ids.add(property.id);
-    return Object.keys(property).every(key => ['id', 'name', 'address', 'region', ...sections].includes(key)) && sections.every(section => {
-      const fields = property[section];
-      if (fields === undefined && ['epc', 'utilities'].includes(section)) return true;
-      return isObject(fields) && Object.entries(fields).every(([key, item]) => /^[a-zA-Z0-9]{1,80}$/.test(key) && (typeof item === 'boolean' || isText(item, 16_000)));
-    });
-  });
-}
 
 export default async (req: Request) => {
   try {
@@ -46,7 +28,7 @@ export default async (req: Request) => {
     if (req.headers.get('x-aegislet-account') !== user.id) return json({ error: 'The signed-in account changed. Reopen your workspace.' }, 401);
     try { verifyRequestOrigin(req); } catch { return json({ error: 'Request origin not allowed.' }, 403); }
     const raw = await req.text();
-    if (new TextEncoder().encode(raw).length > maxBytes) return json({ error: 'This workspace exceeds the sync size limit.' }, 413);
+    if (new TextEncoder().encode(raw).length > workspaceMaxBytes) return json({ error: 'This workspace exceeds the sync size limit.' }, 413);
     let body;
     try { body = JSON.parse(raw); } catch { return json({ error: 'Invalid request.' }, 400); }
     if (!isObject(body) || !validProperties(body.properties)) return json({ error: 'Some property data could not be synced.' }, 422);

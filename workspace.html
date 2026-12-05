@@ -122,7 +122,11 @@
     .ops-handoff .ops-actions button, #ops-refresh { padding:8px 12px; font-size:12px; }
     .ops-handoff button:disabled, #ops-refresh:disabled { opacity:.55; cursor:not-allowed; }
     .ops-handoff [hidden] { display:none; }
-    #workspace-sync [hidden], #workspace-content[hidden] { display:none; }
+    #workspace-sync [hidden], #workspace-content[hidden], .workspace-transfer [hidden], .workspace-transfer[hidden] { display:none; }
+    .workspace-transfer .ops-actions { flex-wrap:wrap; margin-top:12px; }
+    .workspace-transfer .ops-actions button:disabled { opacity:.55; }
+    .workspace-transfer li { margin-left:1.25rem; list-style:disc; overflow-wrap:anywhere; }
+    .workspace-transfer [role="status"] { margin-top:10px; }
     .ops-empty { padding:34px 18px; text-align:center; color:var(--muted); font-size:13px; }
     .ops-empty svg { margin:0 auto 12px; color:#a87b60; }
     #tab-operations [hidden], #guest-pack-print { display:none; }
@@ -202,6 +206,25 @@
     <p class="text-sm text-red-700">All features are LOCKED. View only until you subscribe. Payment unlocks automatically — return here after payment.</p>
   </div>
 
+  <section id="renewal-import" class="ops-form workspace-transfer mb-5" aria-labelledby="renewal-import-title" hidden>
+    <div class="ops-kicker">From the calculator</div>
+    <h3 id="renewal-import-title" tabindex="-1">Review renewal dates</h3>
+    <p class="ops-guidance" id="renewal-import-summary"></p>
+    <ul id="renewal-import-list" class="mt-3"></ul>
+    <form id="renewal-import-form">
+      <div class="ops-fields">
+        <label>Save to property <select id="renewal-import-property" required></select></label>
+        <label>Arrange renewal from <select id="renewal-import-lead"><option value="14">14 days before</option><option value="30" selected>30 days before</option><option value="60">60 days before</option><option value="90">90 days before</option></select></label>
+      </div>
+      <div class="ops-actions">
+        <button id="renewal-import-save" type="submit">Save to Renewals</button>
+        <button id="renewal-import-discard" type="button">Discard draft</button>
+      </div>
+    </form>
+    <p id="renewal-import-status" role="status"></p>
+    <div class="ops-actions"><button id="renewal-import-view" type="button" hidden>View saved renewals</button></div>
+  </section>
+
   <!-- TABS -->
   <details class="getting-started" id="getting-started">
     <summary>Your first property, in three steps <span>Getting started</span></summary>
@@ -251,6 +274,18 @@
     </div>
     <h3 class="font-bold mb-3">📋 Your Properties (<span id="prop-count">0</span>)</h3>
     <div id="properties-list" class="space-y-3"><p class="text-slate-500 italic">No properties added yet.</p></div>
+    <details class="ops-form ops-handoff workspace-transfer" id="property-backup">
+      <summary>Back up property and compliance details</summary>
+      <p class="ops-guidance">Download a private copy of property profiles and the details entered in their compliance tabs. It does not include Operations records (including renewals and expenses), photos, uploaded certificates, cleaner links or saved checker reports. Store the file somewhere secure.</p>
+      <div class="ops-actions"><button id="property-backup-download" type="button" disabled>Download property backup (.json)</button></div>
+      <p class="ops-guidance" id="property-backup-account" hidden>Open your synced workspace to restore a backup.</p>
+      <form id="property-backup-restore" class="ops-fields" hidden>
+        <p class="ops-guidance">Restore missing properties into the account workspace. Existing properties are skipped, not overwritten.</p>
+        <label>Choose a backup file <input id="property-backup-file" type="file" accept=".json,application/json" required></label>
+        <div class="ops-actions"><button type="submit" id="property-backup-save" disabled>Restore missing properties</button></div>
+      </form>
+      <p id="property-backup-status" role="status"></p>
+    </details>
   </div>
 
   <!-- TAB: COMPLIANCE CHECKLIST -->
@@ -927,6 +962,7 @@ function addProperty() {
 }
 
 function renderPropertiesList() {
+  renderWorkspaceTools();
   const list = document.getElementById('properties-list');
   document.getElementById('prop-count').textContent = appState.properties.length;
   if (!appState.properties.length) {
@@ -1210,6 +1246,7 @@ function setVal(id,v) { const el=document.getElementById(id); if(el)el.value=v||
 </script>
 <script src="/photos.js"></script>
 <script src="/changeover-host.js"></script>
+<script src="/workspace-tools.js"></script>
 <script src="/workspace-sync.js"></script>
 </body>
 </html>

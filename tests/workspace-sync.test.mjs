@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
+import * as workspaceRecords from '../workspace-records.mjs';
 
 async function setup() {
   let user;
@@ -25,7 +26,7 @@ async function setup() {
       if (req.headers.get('origin') !== new URL(req.url).origin) throw new Error('Invalid origin');
     }},
     'drizzle-orm': {eq: (field, value) => row => row[field] === value, and: (...filters) => row => filters.every(filter => filter(row))},
-    '../../db/index.js': {db}, '../../db/schema.js': {syncedWorkspaces},
+    '../../db/index.js': {db}, '../../db/schema.js': {syncedWorkspaces}, '../../workspace-records.mjs': workspaceRecords,
   };
   const context = vm.createContext({ Request, Response, crypto, TextEncoder });
   const source = async path => new vm.SourceTextModule(stripTypeScriptTypes(await readFile(new URL(path, import.meta.url), 'utf8')), {context});
@@ -46,6 +47,22 @@ const property = {
   id:'cottage', name:'Harbour Cottage', address:'Quay Road', region:'england',
   checklist:{gas:true}, gas:{certNo:'CP12-example'}, electrical:{}, unvented:{}, fire:{}, insurance:{}, legionella:{}, radon:{}, epc:{}, utilities:{},
 };
+
+test('property backups round trip and restore only missing IDs', () => {
+  const {propertyBackup, readPropertyBackup, mergePropertyBackup} = workspaceRecords;
+  const extra = {...property, id:'another-cottage'};
+  const backup = readPropertyBackup(propertyBackup([property, extra]));
+  assert.deepEqual(backup, [property, extra]);
+  const current = {...property, name:'Current name', gas:{certNo:'Current certificate'}};
+  assert.deepEqual(mergePropertyBackup([current], backup), {properties:[current, extra], added:1, skipped:1});
+  assert.throws(() => readPropertyBackup(propertyBackup([property, {...property}])), /valid AegisLet/);
+  assert.throws(() => readPropertyBackup(propertyBackup([{...property, gas:{expiry:[]}}])), /valid AegisLet/);
+  assert.throws(() => readPropertyBackup(propertyBackup([{...property, ownerKey:'unexpected'}])), /valid AegisLet/);
+  assert.throws(() => readPropertyBackup('{'), /valid AegisLet/);
+  assert.throws(() => readPropertyBackup('£'.repeat(500_001)), /size limit/);
+  const large = Array.from({length:500}, (_, index) => ({...property, id:`cottage-${index}`}));
+  assert.throws(() => mergePropertyBackup(large, [extra]), /size limit/);
+});
 const request = (method, {account, key, body, origin = 'https://example.test'} = {}) => new Request('https://example.test/api/workspace-sync', {
   method,
   headers: {origin, ...(account ? {'x-aegislet-account':account} : {}), ...(key ? {'x-staycomply-key':key} : {})},

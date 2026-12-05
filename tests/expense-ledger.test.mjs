@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import vm from 'node:vm';
 import { expenseCsv, normaliseExpense } from '../expense-ledger.mjs';
+import * as workspaceRecords from '../workspace-records.mjs';
 
 const entry = { expenseDate: '2028-02-29', expenseType: 'Repairs & Maintenance', amount: '17.29' };
 
@@ -28,19 +30,31 @@ test('expense export quotes text and neutralises spreadsheet formulas while keep
   ].join('\r\n'));
 });
 
-test('the operations API saves only validated expense fields under the selected workspace and property', async () => {
+async function operationsFixture() {
   const rows = [];
   const fields = ['id', 'ownerKey', 'propertyId', 'category', 'title', 'status', 'dueDate', 'details', 'createdAt'];
   const operationRecords = Object.fromEntries(fields.map(field => [field, field]));
   const db = {
-    insert: () => ({ values: values => ({ returning: async () => { rows.push(values); return [values]; } }) }),
+    insert: () => ({ values: values => ({
+      returning: async () => { rows.push(values); return [values]; },
+      onConflictDoNothing: () => ({ returning: async () => values.filter(value => {
+        if (rows.some(row => row.id === value.id)) return false;
+        rows.push(value);
+        return true;
+      }) }),
+    }) }),
     select: () => ({ from: () => ({ where: filter => ({ orderBy: async () => rows.filter(filter) }) }) }),
     delete: () => ({ where: async filter => { rows.splice(0, rows.length, ...rows.filter(row => !filter(row))); } }),
   };
   const dependencies = {
+    'node:crypto': { createHash },
     'drizzle-orm': { eq: (field, value) => row => row[field] === value, and: (...filters) => row => filters.every(filter => filter(row)), desc: field => field },
     '../../db/index.js': { db }, '../../db/schema.js': { operationRecords },
-    '../../expense-ledger.mjs': { normaliseExpense }, '../lib/workspace-owner.mjs': { workspaceOwner: req => req.headers.get('x-test-workspace') },
+    '../../expense-ledger.mjs': { normaliseExpense }, '../../workspace-records.mjs': workspaceRecords,
+    '../lib/workspace-owner.mjs': {
+      workspaceOwner: req => req.headers.get('x-test-workspace'),
+      linkedWorkspace: owner => ({properties:[{id: owner === 'owner-one' ? 'cottage-one' : 'cottage-two'}]}),
+    },
   };
   const context = vm.createContext({ Request, Response, crypto, URL });
   const source = await readFile(new URL('../netlify/functions/operations.mts', import.meta.url), 'utf8');
@@ -51,9 +65,14 @@ test('the operations API saves only validated expense fields under the selected 
   await route.evaluate();
 
   const endpoint = route.namespace.default;
-  const request = (method, { owner = 'owner-one', query = '', body } = {}) => endpoint(new Request(`https://example.test/api/operations${query}`, {
-    method, headers: { 'x-test-workspace': owner }, body: body ? JSON.stringify(body) : undefined,
+  const request = (method, { owner = 'owner-one', account, query = '', body } = {}) => endpoint(new Request(`https://example.test/api/operations${query}`, {
+    method, headers: { 'x-test-workspace': owner, ...(account ? {'x-aegislet-account':account} : {}) }, body: body ? JSON.stringify(body) : undefined,
   }));
+  return {request, rows};
+}
+
+test('the operations API saves only validated expense fields under the selected workspace and property', async () => {
+  const {request} = await operationsFixture();
   const payload = { propertyId: 'cottage-one', title: 'Window repair', category: 'expenses', dueDate: '2029-01-01', details: { ...entry, extra: 'ignored' } };
   assert.equal((await request('POST', { body: { ...payload, details: { ...entry, amount: '-12' } } })).status, 422);
   assert.equal((await request('POST', { body: { ...payload, category: ['expenses'] } })).status, 422);
@@ -70,4 +89,20 @@ test('the operations API saves only validated expense fields under the selected 
   assert.equal((await (await request('GET', { query })).json())[0].id, id);
   await request('DELETE', { query: `?id=${id}` });
   assert.deepEqual(await (await request('GET', { query })).json(), []);
+});
+
+test('renewal batches validate every date, respect account property scope and can be retried', async () => {
+  const {request, rows} = await operationsFixture();
+  const schedule = [{title:'Gas check', dueDate:'2028-02-29'}, {title:'EICR', dueDate:'2029-10-01'}];
+  const payload = {propertyId:'cottage-one', category:'renewals', leadTime:30, schedule};
+  const post = (body, owner = 'owner-one') => request('POST', {body, owner, account:owner});
+  assert.equal((await post({...payload, schedule:[schedule[0], {title:'EICR', dueDate:'2029-02-29'}]})).status, 422);
+  assert.equal((await post({...payload, leadTime:45})).status, 422);
+  assert.equal((await post(payload, 'owner-two')).status, 404);
+  assert.equal(rows.length, 0);
+  const created = await post(payload);
+  assert.equal(created.status, 201);
+  assert.deepEqual(await created.json(), {added:2, skipped:0});
+  assert.deepEqual(await (await post({...payload, leadTime:60})).json(), {added:0, skipped:2});
+  assert.deepEqual(rows.map(row => [row.ownerKey, row.dueDate, row.details.leadTime]), schedule.map(item => ['owner-one', item.dueDate, '30 days before']));
 });
