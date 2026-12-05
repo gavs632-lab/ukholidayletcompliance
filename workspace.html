@@ -94,8 +94,8 @@
     .ops-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:end; margin-bottom:18px; }
     .ops-head p { color:var(--muted); max-width:620px; }
     .ops-property { padding:9px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--navy); font-weight:700; font-size:13px; }
-    .ops-nav { display:grid; grid-template-columns:repeat(7,minmax(130px,1fr)); gap:8px; overflow-x:auto; padding:7px; margin-bottom:18px; background:#e7e5de; border-radius:15px; }
-    .ops-nav button { display:flex; align-items:center; gap:8px; min-height:48px; padding:9px 11px; border-radius:10px; color:#52615d; text-align:left; font-size:12px; font-weight:700; transition:transform .15s,background .15s; }
+    .ops-nav { display:flex; flex-wrap:wrap; gap:8px; padding:7px; margin-bottom:18px; background:#e7e5de; border-radius:15px; }
+    .ops-nav button { display:flex; flex:1 0 auto; align-items:center; gap:8px; min-height:44px; padding:9px 11px; border-radius:10px; color:#52615d; text-align:left; font-size:12px; font-weight:700; transition:transform .15s,background .15s; }
     .ops-nav button:hover { transform:translateY(-1px); background:rgba(255,255,255,.65); }
     .ops-nav button.active { background:var(--navy); color:#fff; box-shadow:0 7px 15px rgba(24,59,69,.18); }
     .ops-layout { display:grid; grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr); gap:18px; align-items:start; }
@@ -125,7 +125,22 @@
     #workspace-sync [hidden], #workspace-content[hidden] { display:none; }
     .ops-empty { padding:34px 18px; text-align:center; color:var(--muted); font-size:13px; }
     .ops-empty svg { margin:0 auto 12px; color:#a87b60; }
-    @media(max-width:760px){ .masthead{padding:22px 18px}.masthead .pay-btn{font-size:11px}.app-shell{padding-top:0!important}.tab-rail{border-radius:11px}.brand-title{font-size:1.55rem!important}.ops-head{grid-template-columns:1fr}.ops-layout{grid-template-columns:1fr}.ops-nav{grid-template-columns:repeat(7,150px)} }
+    #tab-operations [hidden], #guest-pack-print { display:none; }
+    #expense-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    #expense-export { padding:8px 12px; font-size:12px; }
+    #expense-export:disabled { opacity:.55; cursor:not-allowed; }
+    .expense-amount { font-variant-numeric:tabular-nums; }
+    .guest-sheet { border-top:5px solid var(--navy); overflow-wrap:anywhere; }
+    .guest-sheet h3, .guest-sheet h4 { color:var(--navy); }
+    .guest-sheet h4 { margin-bottom:4px; font-weight:800; }
+    .guest-sheet section { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+    .guest-sheet p { white-space:pre-line; }
+    @media print {
+      body.print-guest-pack > :not(#guest-pack-print) { display:none !important; }
+      body.print-guest-pack #guest-pack-print { display:block !important; }
+      #guest-pack-print .guest-sheet { box-shadow:none; break-inside:avoid; }
+    }
+    @media(max-width:760px){ .masthead{padding:22px 18px}.masthead .pay-btn{font-size:11px}.app-shell{padding-top:0!important}.tab-rail{border-radius:11px}.brand-title{font-size:1.55rem!important}.ops-head{grid-template-columns:1fr}.ops-layout{grid-template-columns:1fr}.ops-nav button{min-width:105px} }
     @media(prefers-reduced-motion:reduce){ *{transition:none!important;animation:none!important} }
   </style>
   <link rel="stylesheet" href="/photos.css">
@@ -429,7 +444,7 @@
       <div id="ops-property" class="ops-property">Select a property to begin</div>
     </div>
     <nav id="ops-nav" class="ops-nav" aria-label="Operations pages"></nav>
-    <div class="ops-layout">
+    <div class="ops-layout" id="ops-records">
       <form id="ops-form" class="ops-form">
         <div class="ops-kicker" id="ops-form-kicker">New record</div>
         <h3 id="ops-form-title">Add cleaner visit</h3>
@@ -440,8 +455,41 @@
       <section class="ops-board" aria-live="polite">
         <div class="ops-board-head"><div><div class="ops-kicker">Property log</div><h3 id="ops-list-title">Cleaner schedule</h3></div><span id="ops-count" class="ops-count">0 records</span></div>
         <div class="ops-actions mt-3"><button id="ops-refresh" type="button">Refresh saved records</button></div>
+        <div class="ops-actions mt-3" id="expense-actions" hidden>
+          <strong id="expense-total" class="expense-amount"></strong>
+          <button id="expense-export" type="button" disabled>Download CSV</button>
+        </div>
         <div id="ops-list" class="ops-list"></div>
       </section>
+    </div>
+    <div id="guest-pack" class="ops-layout" hidden>
+      <form class="ops-form" id="guest-pack-form">
+        <div class="ops-kicker">Guest handout</div>
+        <h3>Prepare a guest safety pack</h3>
+        <p class="ops-guidance" id="guest-pack-guidance">Draft a sheet for the selected property. Your entries are not saved. Check the details against your property’s fire safety plan before sharing.</p>
+        <fieldset id="guest-pack-fields" class="ops-fields" disabled>
+          <legend class="sr-only">Guest safety details</legend>
+          <label>Guest-facing address <input name="address" type="text" maxlength="220" required></label>
+          <label>Host phone for guests <input name="contact" type="tel" maxlength="60" required></label>
+          <label>Escape route and assembly point <textarea name="escapePlan" rows="3" maxlength="420" required placeholder="Describe the marked exit route and where guests should meet outside."></textarea></label>
+          <label>Licence or registration reference (optional) <input name="reference" type="text" maxlength="100"></label>
+          <label>Guest Wi-Fi network name (optional) <input name="network" type="text" maxlength="100" placeholder="Network name only; do not include a password"></label>
+        </fieldset>
+        <button class="ops-save" id="guest-pack-print-button" type="submit" disabled>Print guest sheet / Save as PDF</button>
+      </form>
+      <div>
+        <p class="ops-form" id="guest-pack-empty">Select a property from My Properties to draft its guest sheet.</p>
+        <article class="ops-board guest-sheet notranslate" id="guest-pack-preview" aria-label="Guest sheet preview" translate="no" hidden>
+          <div class="ops-kicker">Guest safety &amp; essentials</div>
+          <h3 data-guest="name"></h3>
+          <p data-guest="address"></p>
+          <section><h4>Emergency: call 999</h4><p>In a fire, get out and stay out. Call 999 from a safe place.</p></section>
+          <section><h4>Escape route and assembly point</h4><p data-guest="escapePlan"></p></section>
+          <section><h4>Host contact</h4><p data-guest="contact"></p></section>
+          <section data-guest-optional hidden><h4>Licence or registration reference</h4><p data-guest="reference"></p></section>
+          <section data-guest-optional hidden><h4>Guest Wi-Fi network</h4><p data-guest="network"></p></section>
+        </article>
+      </div>
     </div>
     <details id="ops-handoff" class="ops-form ops-handoff" hidden>
       <summary>Share a cleaner changeover checklist</summary>
@@ -470,6 +518,7 @@
       <h3>2. Information used</h3><p>The app may contain property names and addresses, regional settings, certificate references, inspection and renewal dates, compliance results, engineer names and registration numbers, typed declarations, availability decisions and subscription status. Browser and device providers may process technical information needed to install, display or share the app. Do not enter unnecessary personal information or special-category data.</p>
       <h3>3. Purpose and lawful basis</h3><p>Information is used to maintain property safety records, monitor renewal dates, document professional sign-off, provide the requested app, manage the seven-day trial and paid access, and protect service integrity. Depending on the operator's circumstances, the lawful bases are performance of a contract, compliance with legal obligations, and legitimate interests in managing safe and compliant accommodation. Consent is used where the law specifically requires it and may be withdrawn without affecting earlier lawful processing.</p>
       <h3>4. Storage and device access</h3><p>In a browser-only workspace, property and compliance records are stored in that browser. If you enable account sync, those records are stored in the managed database under your AegisLet account. Existing operations records, attachments and changeover links follow the linked workspace. Account workspace records require sign-in and an internet connection; preferences and billing are not synced. The selected language is also saved in Netlify Database for this workspace, with pending changes retried when the connection returns. Property operations records are stored in the site's managed Netlify Database, with a device copy retained only in a browser-only workspace. Property and section photographs are stored in Netlify Blobs, with captions and property associations in Netlify Database. Camera access is requested only when you choose to take a photograph; no audio is recorded, and camera access stops when you capture a photo or close the camera. Photographs require an internet connection to save and view. Deleting a photograph or its property removes the stored photographs. Anyone with access to the same browser profile may be able to view locally held information and photographs in that workspace. Users remain responsible for required copies and retention.</p>
+      <p>Expense entries are stored in the property's operations records and are not included in the offline device copy. Downloading a CSV creates a separate file on your device. Guest safety pack draft entries are not saved by AegisLet; any printed sheet or PDF is a separate copy that may contain host contact details.</p>
       <h3>5. Sharing and service providers</h3><p>Information is not sold. It may be disclosed where the user chooses to share it, where access is needed by authorised owners, managers or contractors, or where disclosure is required by law. Subscription checkout opens Stripe, which processes payment and related information under its own privacy notice. The browser or operating-system share and installation services are controlled by their respective providers.</p>
       <p>When you create a changeover link, the property name, chosen tasks and expiry are stored in the managed database. Anyone with the link can see the checklist until it expires or you revoke it. Revoking the link, replacing it or deleting the property disables access to the previous checklist. Recipients’ task ticks stay on their page and are not sent to AegisLet.</p>
       <p>Optional whole-site translation is provided by Google Translate when you select a language other than English. Displayed page text, including any visible property or personal information, may be processed by Google under its privacy policy. Translation requires an internet connection and may contain errors. English remains the original text; verify compliance guidance against it. Your selected language is saved in the workspace database and on this device.</p><h3>6. International transfers</h3><p>Device, browser, database, payment or hosting providers may process limited technical, operational or payment information outside the UK, Ireland or European Economic Area. The relevant provider is responsible for appropriate safeguards, such as an adequacy decision or approved contractual clauses.</p>
@@ -526,6 +575,8 @@ window.addEventListener('storage', event => {
   if (!accountWorkspaceMode && event.key === 'hl-operations-key' && event.newValue !== operationsKey) location.reload();
 });
 const operationsPages = {
+  guestPack:{short:'Guest safety pack'},
+  expenses:{short:'Expense ledger',form:'Log an expense',list:'Expense ledger',action:'Save expense',guidance:'Track this property’s costs and export them for your records. The CSV is not a tax return or a Making Tax Digital submission.',fields:[['title','Item or supplier','text','e.g. Annual boiler service'],['expenseDate','Expense date','date','',true],['expenseType','Category','select','Safety & Compliance|Repairs & Maintenance|Insurance & Licensing|Cleaning & Changeover|Other'],['amount','Amount (GBP)','number','95.00',true]]},
   cleaners:{label:'Cleaner management',short:'Cleaners',form:'Add cleaner visit',list:'Cleaner schedule',action:'Add to schedule',fields:[['title','Cleaner or team','text','e.g. Harbour Housekeeping'],['dueDate','Visit date','date',''],['time','Arrival time','time',''],['turnaround','Visit type','select','Changeover|Deep clean|Linen drop|Inspection'],['notes','Access & instructions','textarea','Key collection, linen count, priority rooms…']]},
   maintenance:{label:'Maintenance',short:'Maintenance',form:'Log maintenance work',list:'Maintenance jobs',action:'Log job',fields:[['title','Task','text','e.g. Repair kitchen tap'],['trade','Trade / skill','text','Plumbing, electrical, joinery…'],['priority','Priority','select','Routine|Soon|Urgent'],['dueDate','Target date','date',''],['notes','Job notes','textarea','Location, fault and access details…']]},
   issues:{label:'Guest issues',short:'Guest issues',form:'Record guest issue',list:'Guest issue log',action:'Record issue',fields:[['title','Issue summary','text','e.g. Heating not responding'],['guest','Guest / booking reference','text','Name or booking reference'],['priority','Urgency','select','Low|Medium|High|Emergency'],['dueDate','Follow-up date','date',''],['notes','Response notes','textarea','What happened and what has been agreed…']]},
@@ -979,7 +1030,15 @@ function saveChecklistData() { if (appState.trialLocked) return alert("🔒 LOCK
 function escapeText(value) { const node=document.createElement('span'); node.textContent=String(value||''); return node.innerHTML; }
 function renderOperationsPage() {
   const nav=document.getElementById('ops-nav');
-  nav.innerHTML=Object.entries(operationsPages).map(([key,page])=>`<button type="button" class="${key===operationsState.category?'active':''}" onclick="setOperationsPage('${key}')"><span>${escapeText(page.short)}</span></button>`).join('');
+  nav.innerHTML=Object.entries(operationsPages).map(([key,page])=>`<button type="button" class="${key===operationsState.category?'active':''}" aria-pressed="${key===operationsState.category}" onclick="setOperationsPage('${key}')"><span>${escapeText(page.short)}</span></button>`).join('');
+  const p=getActiveProp();
+  document.getElementById('ops-property').textContent=p?`${p.name} · ${p.address}`:'Select a property to begin';
+  const isGuestPack=operationsState.category==='guestPack';
+  document.getElementById('ops-records').hidden=isGuestPack;
+  document.getElementById('guest-pack').hidden=!isGuestPack;
+  renderGuestPack();
+  updateChangeoverPanel();
+  if(isGuestPack){ document.getElementById('ops-handoff').hidden=true; return; }
   const page=operationsPages[operationsState.category];
   document.getElementById('ops-form-title').textContent=page.form;
   document.getElementById('ops-list-title').textContent=page.list;
@@ -989,16 +1048,16 @@ function renderOperationsPage() {
   document.getElementById('ops-fields').innerHTML=page.fields.map(([name,label,type,placeholder,required=false])=>{
     if(type==='select') return `<label>${label}<select name="${name}" required><option value="">Choose…</option>${placeholder.split('|').map(option=>`<option>${option}</option>`).join('')}</select></label>`;
     if(type==='textarea') return `<label>${label}<textarea name="${name}" rows="3" placeholder="${placeholder}"></textarea></label>`;
-    return `<label>${label}<input name="${name}" type="${type}" ${name==='title'||required?'required':''} placeholder="${placeholder}"></label>`;
+    return `<label>${label}<input name="${name}" type="${type}" ${name==='title'||required?'required':''} ${name==='title'?'maxlength="180"':name==='amount'?'min="0.01" max="9999999.99" step="0.01"':''} placeholder="${placeholder}"></label>`;
   }).join('');
-  const p=getActiveProp();
-  document.getElementById('ops-property').textContent=p?`${p.name} · ${p.address}`:'Select a property to begin';
   document.getElementById('ops-form').classList.toggle('opacity-50',!p);
-  document.getElementById('save-ops-btn').disabled=!p||appState.trialLocked;
-  updateChangeoverPanel();
   renderOperationsList();
 }
-function setOperationsPage(category) { if (category !== operationsState.category) rememberNavigation(); operationsState.category=category; renderOperationsPage(); }
+function setOperationsPage(category) {
+  if(category===operationsState.category) return;
+  rememberNavigation(); operationsState.category=category; renderOperationsPage();
+  document.querySelector('#ops-nav button.active')?.focus({preventScroll:true});
+}
 function openMultifuelServices() { document.querySelector('[data-tab="operations"]').click(); setOperationsPage('multifuel'); document.querySelector('#ops-nav button.active')?.scrollIntoView({block:'nearest',inline:'nearest'}); }
 async function operationsRequest(url, options={}) {
   const response=await fetch(url,{cache:'no-store',...options,headers:{'Content-Type':'application/json',...workspaceHeaders(),...(options.headers||{})}});
@@ -1010,21 +1069,77 @@ async function loadOperations(renderPage=true) {
   const p=getActiveProp();
   const requestId=++operationsLoad;
   operationsState.propertyId=p?.id;
-  operationsState.records=[];
+  operationsState.records=[]; operationsState.offline=false; operationsState.loading=!!p;
   if(renderPage)renderOperationsPage();
-  if(!p){ operationsState.loading=false; renderOperationsList(); return; }
-  operationsState.loading=true; renderOperationsList();
+  else renderOperationsList();
+  if(!p)return;
   let records;
   let offline=false;
   try { records=await operationsRequest(`/api/operations?propertyId=${encodeURIComponent(p.id)}`); }
   catch { records=accountWorkspaceMode ? [] : JSON.parse(localStorage.getItem(`hl-ops-cache-${p.id}`)||'[]'); offline=true; }
   if(requestId!==operationsLoad||getActiveProp()?.id!==p.id)return;
-  operationsState.records=records;
+  operationsState.records=records; operationsState.offline=offline;
   if(offline)showToast(accountWorkspaceMode ? 'Could not load account records. Check your connection or sign-in.' : 'Showing saved device copy — connection unavailable');
   else if(!renderPage)showToast('Saved operations records refreshed');
   operationsState.loading=false; cacheOperations(); renderOperationsList();
 }
 document.getElementById('ops-refresh').addEventListener('click',()=>loadOperations(false));
+const guestPackForm=document.getElementById('guest-pack-form');
+const guestPackPreview=document.getElementById('guest-pack-preview');
+let guestPackPropertyId;
+function renderGuestPack() {
+  const property=getActiveProp();
+  if(property?.id!==guestPackPropertyId){
+    guestPackForm.reset();
+    guestPackForm.elements.namedItem('address').value=property?.address||'';
+    guestPackPropertyId=property?.id;
+  }
+  document.getElementById('guest-pack-fields').disabled=!property;
+  document.getElementById('guest-pack-empty').hidden=!!property;
+  guestPackPreview.hidden=!property;
+  const required=['address','contact','escapePlan'];
+  document.getElementById('guest-pack-print-button').disabled=!property||required.some(name=>!guestPackForm.elements.namedItem(name).value.trim());
+  for(const node of guestPackPreview.querySelectorAll('[data-guest]')){
+    const field=node.dataset.guest;
+    const value=(field==='name'?property?.name:guestPackForm.elements.namedItem(field).value.trim())||'';
+    node.textContent=value||(required.includes(field)?'Add this detail to the guest sheet.':'');
+    const optional=node.closest('[data-guest-optional]');
+    if(optional)optional.hidden=!value;
+  }
+}
+guestPackForm.addEventListener('input',renderGuestPack);
+guestPackForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  renderGuestPack();
+  if(document.getElementById('guest-pack-print-button').disabled)return;
+  const printArea=document.createElement('div');
+  printArea.id='guest-pack-print';
+  const sheet=guestPackPreview.cloneNode(true);
+  sheet.removeAttribute('id'); sheet.removeAttribute('aria-label');
+  printArea.append(sheet); document.body.append(printArea);
+  document.body.classList.add('print-guest-pack');
+  const finishPrinting=()=>{ document.body.classList.remove('print-guest-pack'); printArea.remove(); };
+  window.addEventListener('afterprint',finishPrinting,{once:true});
+  try { window.print(); }
+  catch { window.removeEventListener('afterprint',finishPrinting); finishPrinting(); showToast('Could not open print preview'); }
+});
+const expenseCurrency=new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'});
+const formatExpense=pence=>expenseCurrency.format(Number(pence)/100);
+const expenseRecords=()=>operationsState.records.filter(record=>record.category==='expenses')
+  .sort((first,second)=>second.details.expenseDate.localeCompare(first.details.expenseDate));
+document.getElementById('expense-export').addEventListener('click',async()=>{
+  const p=getActiveProp();
+  if(!p||operationsState.loading||operationsState.offline||operationsState.category!=='expenses'||operationsState.propertyId!==p.id)return;
+  const records=expenseRecords();
+  if(!records.length)return;
+  try {
+    const {expenseCsv}=await import('/expense-ledger.mjs');
+    const url=URL.createObjectURL(new Blob([expenseCsv(p.name,records)],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.href=url; link.download='aegislet-expenses.csv'; link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch{showToast('Could not export this ledger — try again');}
+});
 function renewalLeadTime(record) {
   if (record.category !== 'renewals' || !record.dueDate) return '';
   const days = Number.parseInt(record.details?.leadTime, 10);
@@ -1036,9 +1151,26 @@ function renewalLeadTime(record) {
   return `<p class="renewal-lead ${reached && record.status !== 'complete' ? 'is-due' : ''}">${reached && record.status !== 'complete' ? 'Action due · ' : ''}Arrange renewal from ${escapeText(date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}</p>`;
 }
 function renderOperationsList() {
+  if(operationsState.category==='guestPack')return;
   const list=document.getElementById('ops-list'); if(!list)return;
-  document.getElementById('ops-refresh').disabled=!getActiveProp()||operationsState.loading;
-  if(operationsState.loading){ list.innerHTML='<div class="ops-empty">Loading property records…</div>'; return; }
+  const property=getActiveProp();
+  const isLedger=operationsState.category==='expenses';
+  const busy=operationsState.loading||!!operationsState.saving;
+  document.getElementById('ops-refresh').disabled=!property||busy;
+  const save=document.getElementById('save-ops-btn');
+  save.disabled=!property||appState.trialLocked||busy||(isLedger&&operationsState.offline);
+  save.textContent=operationsState.saving?'Saving…':operationsPages[operationsState.category].action;
+  document.getElementById('expense-actions').hidden=!isLedger||!property||operationsState.loading||operationsState.offline;
+  if(operationsState.loading){ document.getElementById('ops-count').textContent='Loading…'; list.innerHTML='<div class="ops-empty">Loading property records…</div>'; return; }
+  if(isLedger&&operationsState.offline){ document.getElementById('ops-count').textContent='Unavailable'; list.innerHTML='<div class="ops-empty">The expense ledger needs a connection. Reconnect, then refresh saved records.</div>'; return; }
+  if(isLedger&&property){
+    const records=expenseRecords();
+    document.getElementById('ops-count').textContent=`${records.length} ${records.length===1?'expense':'expenses'}`;
+    document.getElementById('expense-total').textContent=`Total · ${formatExpense(records.reduce((sum,record)=>sum+Number(record.details.amountPence),0))}`;
+    document.getElementById('expense-export').disabled=!records.length;
+    list.innerHTML=records.length?records.map(record=>`<article class="ops-record"><div><h4>${escapeText(record.title)}</h4><p class="ops-meta">${escapeText(new Date(record.details.expenseDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))} · ${escapeText(record.details.expenseType)}</p></div><div><strong class="expense-amount">${formatExpense(record.details.amountPence)}</strong>${appState.trialLocked?'':`<div class="ops-actions mt-1"><button type="button" onclick="deleteOperation('${record.id}')" aria-label="Delete expense">Delete</button></div>`}</div></article>`).join(''):'<div class="ops-empty">No expenses logged for this property yet.</div>';
+    return;
+  }
   const records=operationsState.records.filter(record=>record.category===operationsState.category);
   document.getElementById('ops-count').textContent=`${records.length} ${records.length===1?'record':'records'}`;
   if(!getActiveProp()){ list.innerHTML='<div class="ops-empty">Select a property from My Properties to manage its operations.</div>'; return; }
@@ -1046,18 +1178,28 @@ function renderOperationsList() {
   list.innerHTML=records.map(record=>{ const fields=operationsPages[record.category]?.fields||[]; const details=Object.entries(record.details||{}).filter(([,value])=>value).map(([key,value])=>`${fields.find(([name])=>name===key)?.[1].replace(/ \*$/,'')||key.replace(/([A-Z])/g,' $1')}: ${value}`).join(' · '); const actions=appState.trialLocked?'':`<div class="ops-actions"><button onclick="toggleOperation('${record.id}','${record.status==='complete'?'open':'complete'}')">${record.status==='complete'?'Reopen':'Complete'}</button><button onclick="deleteOperation('${record.id}')" aria-label="Delete record">Delete</button></div>`; return `<article class="ops-record ${record.status==='complete'?'complete':''}"><div><h4>${escapeText(record.title)}</h4><div class="ops-meta">${record.dueDate?`${record.category==='multifuel'?'Next service due':'Due'} ${escapeText(new Date(record.dueDate+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}${details?' · ':''}`:''}${escapeText(details)}</div>${renewalLeadTime(record)}</div>${actions}</article>`; }).join('');
 }
 document.getElementById('ops-form').addEventListener('submit',async event=>{
-  event.preventDefault(); const p=getActiveProp(); if(!p||appState.trialLocked)return;
+  event.preventDefault(); const p=getActiveProp(); if(!p||appState.trialLocked||operationsState.saving||operationsState.loading)return;
   const form=event.currentTarget;
   const category=operationsState.category;
+  if(category==='guestPack'||(category==='expenses'&&operationsState.offline))return;
   const data=Object.fromEntries(new FormData(form)); const {title,dueDate,...details}=data;
-  const button=document.getElementById('save-ops-btn'); button.disabled=true; button.textContent='Saving…';
-  try { const record=await operationsRequest('/api/operations',{method:'POST',body:JSON.stringify({propertyId:p.id,category,title,dueDate,details})}); if(getActiveProp()?.id===p.id){ operationsState.records.unshift(record); cacheOperations(); if(operationsState.category===category)form.reset(); renderOperationsList(); } showToast(category==='multifuel'?'Multi-fuel service record saved':'Operations record saved'); }
-  catch { showToast('Could not save — check your connection'); }
-  button.disabled=!getActiveProp()||appState.trialLocked; button.textContent=operationsPages[operationsState.category].action;
+  operationsState.saving=true; renderOperationsList();
+  try { const record=await operationsRequest('/api/operations',{method:'POST',body:JSON.stringify({propertyId:p.id,category,title,dueDate,details})}); if(getActiveProp()?.id===p.id){ if(!operationsState.records.some(saved=>saved.id===record.id))operationsState.records.unshift(record); cacheOperations(); if(operationsState.category===category)form.reset(); } showToast(category==='expenses'?'Expense saved':category==='multifuel'?'Multi-fuel service record saved':'Operations record saved'); }
+  catch(error) { showToast(category==='expenses'?`Could not save expense: ${error.message}`:'Could not save — check your connection'); }
+  finally { operationsState.saving=false; renderOperationsList(); }
 });
-function cacheOperations(){ const p=getActiveProp(); if(p&&!accountWorkspaceMode)localStorage.setItem(`hl-ops-cache-${p.id}`,JSON.stringify(operationsState.records)); }
+function cacheOperations(){ const p=getActiveProp(); if(p&&!accountWorkspaceMode)try{ localStorage.setItem(`hl-ops-cache-${p.id}`,JSON.stringify(operationsState.records.filter(record=>record.category!=='expenses'))); }catch{} }
 async function toggleOperation(id,status){ if(appState.trialLocked)return; try{ const updated=await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({status})}); operationsState.records=operationsState.records.map(r=>r.id===id?updated:r); cacheOperations(); renderOperationsList(); }catch{showToast('Could not update this record');} }
-async function deleteOperation(id){ if(appState.trialLocked)return; if(!confirm('Delete this operations record?'))return; try{ await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'DELETE'}); operationsState.records=operationsState.records.filter(r=>r.id!==id); cacheOperations(); renderOperationsList(); showToast('Record deleted'); }catch{showToast('Could not delete this record');} }
+async function deleteOperation(id){
+  const propertyId=getActiveProp()?.id;
+  const isExpense=operationsState.category==='expenses';
+  if(!propertyId||appState.trialLocked||!confirm(isExpense?'Delete this expense?':'Delete this operations record?'))return;
+  try{
+    await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'DELETE'});
+    if(getActiveProp()?.id===propertyId){ operationsState.records=operationsState.records.filter(record=>record.id!==id); cacheOperations(); renderOperationsList(); }
+    showToast(isExpense?'Expense deleted':'Record deleted');
+  }catch{showToast('Could not delete this record');}
+}
 
 // HELPERS
 function getCheck(id) { const el=document.getElementById(id); return el?el.checked:false; }
