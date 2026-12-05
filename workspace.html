@@ -131,6 +131,14 @@
     .ops-empty { padding:34px 18px; text-align:center; color:var(--muted); font-size:13px; }
     .ops-empty svg { margin:0 auto 12px; color:#a87b60; }
     #tab-operations [hidden], #guest-pack-print { display:none; }
+    .calendar-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:8px; margin-top:16px; }
+    .calendar-metrics div { padding:12px; border-radius:10px; background:#f3f1e9; }
+    .calendar-metrics dt { color:var(--muted); font-size:12px; }
+    .calendar-metrics dd { color:var(--navy); font-weight:800; }
+    #calendar-board :is(input,select,textarea) { min-width:0; max-width:100%; }
+    #calendar-board .ops-record.same-day { border-left-color:#a54125; }
+    #calendar-board .ops-record.same-day .calendar-priority { color:#913719; font-weight:800; }
+    #calendar-board :is(button,fieldset):disabled { opacity:.6; }
     #expense-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
     #expense-export { padding:8px 12px; font-size:12px; }
     #expense-export:disabled { opacity:.55; cursor:not-allowed; }
@@ -515,6 +523,45 @@
         <div id="ops-list" class="ops-list"></div>
       </section>
     </div>
+    <div id="calendar-board" class="ops-layout" hidden>
+      <form class="ops-form" id="calendar-import">
+        <div class="ops-kicker">Booking channels</div>
+        <h3>Import a stay calendar</h3>
+        <p class="ops-guidance">Import one calendar per channel for this property. Reimporting replaces that channel’s snapshot. This is a manual import, not live sync.</p>
+        <fieldset id="calendar-import-fields" class="ops-fields" disabled>
+          <legend class="sr-only">Calendar import details</legend>
+          <label>Channel <select name="channel"><option>Airbnb</option><option>Booking.com</option><option>Vrbo</option></select></label>
+          <label>HTTPS calendar link <input name="url" type="url" autocomplete="off" placeholder="Paste a private .ics link"></label>
+          <label>Or upload an .ics export <input name="file" type="file" accept=".ics,text/calendar"></label>
+          <label>Or paste .ics calendar data <textarea name="text" rows="4" maxlength="1000000" autocomplete="off" placeholder="BEGIN:VCALENDAR"></textarea></label>
+          <button type="submit" class="ops-save">Import calendar</button>
+          <div class="ops-actions flex-wrap">
+            <button type="button" id="calendar-remove" disabled>Remove selected channel</button>
+            <button type="button" id="calendar-reset" disabled>Reset calendar board</button>
+          </div>
+        </fieldset>
+        <p class="ops-guidance">If the provider blocks browser imports, download the .ics file and upload it instead. Only dates and booking classifications are saved; links and guest details are not stored.</p>
+        <p class="ops-guidance" id="calendar-status" role="status"></p>
+      </form>
+      <section class="ops-board" aria-labelledby="calendar-title">
+        <div class="ops-board-head"><div><div class="ops-kicker">Calendar planning</div><h3 id="calendar-title">90-day / 70-night counter</h3></div><span id="calendar-turn-count" class="ops-count">0 same-day</span></div>
+        <div class="ops-fields">
+          <label>Calendar year <input id="calendar-year" type="number" min="1900" max="9998" step="1"></label>
+          <label>Default cleaner (this session) <input id="calendar-cleaner" maxlength="80" placeholder="Unassigned"></label>
+        </div>
+        <dl class="calendar-metrics">
+          <div><dt>Imported guest nights</dt><dd id="calendar-nights">—</dd></div>
+          <div><dt>Against 90 nights</dt><dd id="calendar-90">—</dd></div>
+          <div><dt>Against 70 nights</dt><dd id="calendar-70">—</dd></div>
+        </dl>
+        <p id="calendar-sources" class="ops-meta"></p>
+        <p class="ops-guidance">These are calendar-year planning figures, not a compliance decision or evidence of nights actually let. Blocked and unrecognised entries are excluded; compare the results with your booking records.</p>
+        <div class="ops-actions mt-3"><button id="calendar-refresh" type="button" disabled>Refresh saved calendars</button></div>
+        <h3 class="mt-4">Cleaner turnaround schedule</h3>
+        <p class="ops-meta">One task per checkout date. Same-day arrivals take priority. This board does not send cleaner notifications.</p>
+        <div id="calendar-tasks" class="ops-list" aria-live="polite"></div>
+      </section>
+    </div>
     <div id="guest-pack" class="ops-layout" hidden>
       <form class="ops-form" id="guest-pack-form">
         <div class="ops-kicker">Guest handout</div>
@@ -572,6 +619,7 @@
       <h3>3. Purpose and lawful basis</h3><p>Information is used to maintain property safety records, monitor renewal dates, document professional sign-off, provide the requested app, manage the seven-day trial and paid access, and protect service integrity. Depending on the operator's circumstances, the lawful bases are performance of a contract, compliance with legal obligations, and legitimate interests in managing safe and compliant accommodation. Consent is used where the law specifically requires it and may be withdrawn without affecting earlier lawful processing.</p>
       <h3>4. Storage and device access</h3><p>In a browser-only workspace, property and compliance records are stored in that browser. If you enable account sync, those records are stored in the managed database under your AegisLet account. Existing operations records, attachments and changeover links follow the linked workspace. Account workspace records require sign-in and an internet connection; preferences and billing are not synced. The selected language is also saved in Netlify Database for this workspace, with pending changes retried when the connection returns. Property operations records are stored in the site's managed Netlify Database, with a device copy retained only in a browser-only workspace. Property and section photographs are stored in Netlify Blobs, with captions and property associations in Netlify Database. Camera access is requested only when you choose to take a photograph; no audio is recorded, and camera access stops when you capture a photo or close the camera. Photographs require an internet connection to save and view. Deleting a photograph or its property removes the stored photographs. Anyone with access to the same browser profile may be able to view locally held information and photographs in that workspace. Users remain responsible for required copies and retention.</p>
       <p>Expense entries are stored in the property's operations records and are not included in the offline device copy. Downloading a CSV creates a separate file on your device. Guest safety pack draft entries are not saved by AegisLet; any printed sheet or PDF is a separate copy that may contain host contact details.</p>
+      <p>Stay calendar imports save the channel, dates and booking classifications, along with cleaner completion status, in the property's online operations records. Calendar links and guest details are not saved. A link import contacts the calendar provider directly from your browser.</p>
       <h3>5. Sharing and service providers</h3><p>Information is not sold. It may be disclosed where the user chooses to share it, where access is needed by authorised owners, managers or contractors, or where disclosure is required by law. Subscription checkout opens Stripe, which processes payment and related information under its own privacy notice. The browser or operating-system share and installation services are controlled by their respective providers.</p>
       <p>When you create a changeover link, the property name, chosen tasks and expiry are stored in the managed database. Anyone with the link can see the checklist until it expires or you revoke it. Revoking the link, replacing it or deleting the property disables access to the previous checklist. Recipients’ task ticks stay on their page and are not sent to AegisLet.</p>
       <p>Optional whole-site translation is provided by Google Translate when you select a language other than English. Displayed page text, including any visible property or personal information, may be processed by Google under its privacy policy. Translation requires an internet connection and may contain errors. English remains the original text; verify compliance guidance against it. Your selected language is saved in the workspace database and on this device.</p><h3>6. International transfers</h3><p>Device, browser, database, payment or hosting providers may process limited technical, operational or payment information outside the UK, Ireland or European Economic Area. The relevant provider is responsible for appropriate safeguards, such as an adequacy decision or approved contractual clauses.</p>
@@ -628,6 +676,7 @@ window.addEventListener('storage', event => {
   if (!accountWorkspaceMode && event.key === 'hl-operations-key' && event.newValue !== operationsKey) location.reload();
 });
 const operationsPages = {
+  calendar:{short:'Stay calendars'},
   guestPack:{short:'Guest safety pack'},
   expenses:{short:'Expense ledger',form:'Log an expense',list:'Expense ledger',action:'Save expense',guidance:'Track this property’s costs and export them for your records. The CSV is not a tax return or a Making Tax Digital submission.',fields:[['title','Item or supplier','text','e.g. Annual boiler service'],['expenseDate','Expense date','date','',true],['expenseType','Category','select','Safety & Compliance|Repairs & Maintenance|Insurance & Licensing|Cleaning & Changeover|Other'],['amount','Amount (GBP)','number','95.00',true]]},
   cleaners:{label:'Cleaner management',short:'Cleaners',form:'Add cleaner visit',list:'Cleaner schedule',action:'Add to schedule',fields:[['title','Cleaner or team','text','e.g. Harbour Housekeeping'],['dueDate','Visit date','date',''],['time','Arrival time','time',''],['turnaround','Visit type','select','Changeover|Deep clean|Linen drop|Inspection'],['notes','Access & instructions','textarea','Key collection, linen count, priority rooms…']]},
@@ -651,6 +700,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById('getting-started').open = !appState.properties.length;
   renderOperationsPage();
   if (location.hash === '#operations') document.querySelector('[data-tab="operations"]').click();
+  if (location.hash === '#stay-calendars') {
+    document.querySelector('[data-tab="operations"]').click();
+    setOperationsPage('calendar');
+  }
   if (!localStorage.getItem('hl-privacy-accepted')) openPrivacy(true);
   else if (new URLSearchParams(location.search).has('privacy')) openPrivacy(false);
 });
@@ -1090,11 +1143,13 @@ function renderOperationsPage() {
   const p=getActiveProp();
   document.getElementById('ops-property').textContent=p?`${p.name} · ${p.address}`:'Select a property to begin';
   const isGuestPack=operationsState.category==='guestPack';
-  document.getElementById('ops-records').hidden=isGuestPack;
+  const isCalendar=operationsState.category==='calendar';
+  document.getElementById('ops-records').hidden=isGuestPack||isCalendar;
+  document.getElementById('calendar-board').hidden=!isCalendar;
   document.getElementById('guest-pack').hidden=!isGuestPack;
   renderGuestPack();
   updateChangeoverPanel();
-  if(isGuestPack){ document.getElementById('ops-handoff').hidden=true; updateHostingControls(); return; }
+  if(isGuestPack||isCalendar){ document.getElementById('ops-handoff').hidden=true; renderOperationsList(); return; }
   const page=operationsPages[operationsState.category];
   document.getElementById('ops-form-title').textContent=page.form;
   document.getElementById('ops-list-title').textContent=page.list;
@@ -1210,7 +1265,8 @@ function renewalLeadTime(record) {
 }
 function renderOperationsList() {
   updateHostingControls();
-  if(operationsState.category==='guestPack')return;
+  window.renderCalendarBoard?.();
+  if(['guestPack','calendar'].includes(operationsState.category))return;
   const list=document.getElementById('ops-list'); if(!list)return;
   const property=getActiveProp();
   const isLedger=operationsState.category==='expenses';
@@ -1260,7 +1316,7 @@ document.getElementById('ops-form').addEventListener('submit',async event=>{
   catch(error) { showToast(isHosting||category==='expenses'?`Could not save: ${error.message}`:'Could not save — check your connection'); }
   finally { operationsState.saving=false; renderOperationsList(); }
 });
-function cacheOperations(){ const p=getActiveProp(); if(p&&!accountWorkspaceMode)try{ localStorage.setItem(`hl-ops-cache-${p.id}`,JSON.stringify(operationsState.records.filter(record=>record.category!=='expenses'&&!Object.hasOwn(hostingPages,record.category)))); }catch{} }
+function cacheOperations(){ const p=getActiveProp(); if(p&&!accountWorkspaceMode)try{ localStorage.setItem(`hl-ops-cache-${p.id}`,JSON.stringify(operationsState.records.filter(record=>!['expenses','calendar','calendar-clean'].includes(record.category)&&!Object.hasOwn(hostingPages,record.category)))); }catch{} }
 async function toggleOperation(id,status){ if(appState.trialLocked)return; try{ const updated=await operationsRequest(`/api/operations?id=${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({status})}); operationsState.records=operationsState.records.map(r=>r.id===id?updated:r); cacheOperations(); renderOperationsList(); }catch{showToast('Could not update this record');} }
 async function deleteOperation(id){
   const propertyId=getActiveProp()?.id;
@@ -1285,5 +1341,6 @@ function setVal(id,v) { const el=document.getElementById(id); if(el)el.value=v||
 <script src="/hosting-tools.js"></script>
 <script src="/workspace-tools.js"></script>
 <script src="/workspace-sync.js"></script>
+<script type="module" src="/calendar-board.mjs"></script>
 </body>
 </html>

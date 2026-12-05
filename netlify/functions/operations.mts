@@ -1,12 +1,13 @@
 import type { Config } from "@netlify/functions";
 import { createHash } from 'node:crypto';
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { operationRecords } from "../../db/schema.js";
 import { normaliseExpense } from '../../expense-ledger.mjs';
 import { hostingCategories, normaliseHostingRecord } from '../../hosting-records.mjs';
 import { linkedWorkspace, workspaceOwner } from '../lib/workspace-owner.mjs';
 import { validPropertyId, validSchedule } from '../../workspace-records.mjs';
+import { calendarChannels, calendarDate, normaliseCalendar } from '../../ical-ops-connector.mjs';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const publicColumns = {
@@ -34,6 +35,29 @@ export default async (req: Request) => {
     if (req.method === "POST") {
       const body = await req.json().catch(() => null);
       if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid record' }, 422);
+      if (body.category === 'calendar' || body.category === 'calendar-clean') {
+        const {propertyId, category, channel, dueDate, status} = body;
+        const isFeed = category === 'calendar';
+        const entries = isFeed ? normaliseCalendar(body.entries) : null;
+        if (!validPropertyId(propertyId) || (isFeed ? !calendarChannels.includes(channel) || !entries :
+          !calendarDate(dueDate) || !['open', 'complete'].includes(status))) {
+          return json({error: 'Choose a property and provide valid calendar dates.'}, 422);
+        }
+        if (req.headers.has('x-aegislet-account')) {
+          const workspace = await linkedWorkspace(ownerKey);
+          if (!workspace?.properties.some(property => property.id === propertyId)) return json({error: 'This property is not in your account workspace.'}, 404);
+        }
+        const id = createHash('sha256').update(JSON.stringify([ownerKey, propertyId, category, isFeed ? channel : dueDate])).digest('hex');
+        const entry = {
+          title: isFeed ? channel : 'Calendar changeover',
+          status: isFeed ? 'open' : status,
+          dueDate: isFeed ? null : dueDate,
+          details: (isFeed ? {entries: JSON.stringify(entries)} : {}) as Record<string, string>,
+        };
+        const [record] = await db.insert(operationRecords).values({id, ownerKey, propertyId, category, ...entry})
+          .onConflictDoUpdate({target: operationRecords.id, set:entry}).returning(publicColumns);
+        return json(record);
+      }
       if (hostingCategories.includes(body.category)) {
         const {propertyId, category} = body;
         const entry = normaliseHostingRecord(category, body.title, body.details, body.dueDate);
@@ -85,6 +109,19 @@ export default async (req: Request) => {
         details: expense?.details ?? (typeof body.details === "object" && body.details ? body.details as Record<string, string> : {}),
       }).returning(publicColumns);
       return json(record, 201);
+    }
+
+    if (req.method === 'DELETE' && url.searchParams.has('calendarPropertyId')) {
+      const propertyId = url.searchParams.get('calendarPropertyId');
+      if (!validPropertyId(propertyId)) return json({error: 'Choose a valid property.'}, 422);
+      if (req.headers.has('x-aegislet-account')) {
+        const workspace = await linkedWorkspace(ownerKey);
+        if (!workspace?.properties.some(property => property.id === propertyId)) return json({error: 'This property is not in your account workspace.'}, 404);
+      }
+      const match = and(eq(operationRecords.ownerKey as any, ownerKey), eq(operationRecords.propertyId as any, propertyId),
+        inArray(operationRecords.category as any, ['calendar', 'calendar-clean']) as any) as any;
+      await db.delete(operationRecords).where(match);
+      return new Response(null, {status:204});
     }
 
     const id = url.searchParams.get("id")?.slice(0, 80);
