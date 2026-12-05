@@ -1,9 +1,11 @@
 import type { Config } from "@netlify/functions";
+import { createHash } from 'node:crypto';
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { operationRecords } from "../../db/schema.js";
 import { normaliseExpense } from '../../expense-ledger.mjs';
-import { workspaceOwner } from '../lib/workspace-owner.mjs';
+import { linkedWorkspace, workspaceOwner } from '../lib/workspace-owner.mjs';
+import { validPropertyId, validSchedule } from '../../workspace-records.mjs';
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const publicColumns = {
@@ -29,7 +31,28 @@ export default async (req: Request) => {
     }
 
     if (req.method === "POST") {
-      const body = await req.json() as Record<string, unknown>;
+      const body = await req.json().catch(() => null);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Invalid record' }, 422);
+      if (body.category === 'renewals' && Object.hasOwn(body, 'schedule')) {
+        const {propertyId, schedule, leadTime} = body;
+        if (!validPropertyId(propertyId) || !validSchedule(schedule) || ![14, 30, 60, 90].includes(leadTime)) {
+          return json({error: 'Choose a property, valid renewal dates and a reminder lead time.'}, 422);
+        }
+        if (req.headers.has('x-aegislet-account')) {
+          const workspace = await linkedWorkspace(ownerKey);
+          if (!workspace?.properties.some(property => property.id === propertyId)) return json({error: 'This property is not in your account workspace.'}, 404);
+        }
+        const records = new Map<string, typeof operationRecords.$inferInsert>();
+        for (const item of schedule) {
+          const title = item.title.trim();
+          const id = createHash('sha256').update(JSON.stringify([ownerKey, propertyId, title, item.dueDate])).digest('hex');
+          records.set(id, {id, ownerKey, propertyId, title, dueDate:item.dueDate, category:'renewals', details:{
+            leadTime: `${leadTime} days before`, notes:'Planning date from the renewal calculator. Verify against your records.',
+          }});
+        }
+        const inserted = await db.insert(operationRecords).values([...records.values()]).onConflictDoNothing().returning({id:operationRecords.id});
+        return json({added:inserted.length, skipped:schedule.length - inserted.length}, 201);
+      }
       const allowed = ["cleaners", "maintenance", "issues", "inventory", "renewals", "contractors", "multifuel", "expenses"];
       if (!body.propertyId || !body.title || typeof body.category !== 'string' || !allowed.includes(body.category)) return json({ error: "Invalid record" }, 422);
       const expense = body.category === "expenses" ? normaliseExpense(body.title, body.details) : null;
@@ -63,8 +86,8 @@ export default async (req: Request) => {
       return new Response(null, { status: 204 });
     }
     return json({ error: "Method not allowed" }, 405);
-  } catch (error) {
-    console.error("Operations API error", error instanceof Error ? error.message : "Unknown error");
+  } catch {
+    console.error("Operations API error");
     return json({ error: "Operations service unavailable" }, 500);
   }
 };

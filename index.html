@@ -81,6 +81,7 @@
     .btn-primary { background: var(--accent); color: var(--accent-ink); }
     .btn-secondary { background: var(--surface); color: var(--ink); border-color: #cbd5e1; }
     .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.85rem; }
+    #review-renewals[hidden] { display: none; }
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -260,8 +261,12 @@
               <strong id="resHeading" style="font-size:1.25rem;"></strong>
               <div id="resMeta" class="muted"></div>
             </div>
-            <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save Inspection PDF</button>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="review-renewals" hidden>Save dated checks to Field Book</button>
+              <button type="button" class="btn btn-secondary" onclick="window.print()">Print / Save Inspection PDF</button>
+            </div>
           </div>
+          <p class="muted no-print" id="review-renewals-status" role="status"></p>
           <div id="resCallout" class="callout"></div>
           <div class="table-wrap">
             <table>
@@ -512,19 +517,15 @@
     </div>
   </footer>
 
-  <script>
+  <script type="module">
+    import { calculateRenewalDate as addMonthsIso } from '/renewal-calculator.mjs';
+    import { validReminderDate } from '/renewal-reminders.mjs';
+    import { stageRenewals } from '/workspace-records.mjs';
+
     function escapeHtml(s) {
       return String(s || "").replace(/[&<>"']/g, function (c) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
       });
-    }
-
-    function addMonthsIso(dateStr, months) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || "").trim())) return null;
-      var parts = dateStr.split("-").map(Number);
-      var dt = new Date(Date.UTC(parts[0], parts[1] - 1 + months, parts[2]));
-      if (isNaN(dt.getTime())) return null;
-      return dt.toISOString().slice(0, 10);
     }
 
     function formatUkDate(isoDate) {
@@ -577,6 +578,29 @@
       URL.revokeObjectURL(url);
     }
 
+    var renewalDraft = null;
+    var reviewRenewals = document.getElementById("review-renewals");
+    var reviewStatus = document.getElementById("review-renewals-status");
+    reviewRenewals.addEventListener("click", function () {
+      if (!renewalDraft) return;
+      reviewRenewals.disabled = true;
+      reviewStatus.textContent = "Opening the Field Book…";
+      try {
+        if (!stageRenewals(renewalDraft.property, renewalDraft.items)) throw new Error();
+        location.assign("/app?workspace=account#renewal-import");
+      } catch {
+        reviewStatus.textContent = "Could not open the draft in this browser. Your calendar downloads are still available.";
+      } finally {
+        reviewRenewals.disabled = false;
+      }
+    });
+    document.getElementById("auditForm").addEventListener("input", function () {
+      if (!renewalDraft) return;
+      renewalDraft = null;
+      reviewRenewals.hidden = true;
+      reviewStatus.textContent = "Generate a new schedule before saving your edited dates.";
+    });
+
     document.getElementById("auditForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var propertyName = document.getElementById("propertyName").value.trim() || "My Holiday Let";
@@ -597,6 +621,7 @@
       var lastLegionellaDate = document.getElementById("lastLegionellaDate").value;
       var epcIssuedDate = document.getElementById("epcIssuedDate").value;
       var insuranceRenewalDate = document.getElementById("insuranceRenewalDate").value;
+      if (!validReminderDate(insuranceRenewalDate)) insuranceRenewalDate = "";
 
       var items = [];
 
@@ -741,6 +766,12 @@
         });
       });
 
+      var datedItems = items.filter(function (item) { return item.dueIso; }).map(function (item) {
+        return { title: item.title, dueDate: item.dueIso };
+      });
+      renewalDraft = datedItems.length ? { property: propertyName, items: datedItems } : null;
+      reviewRenewals.hidden = !renewalDraft;
+      reviewStatus.textContent = renewalDraft ? "Review the dated checks and choose a property before saving." : "Add a check or renewal date to save items to the Field Book.";
       var resultBox = document.getElementById("auditResult");
       resultBox.style.display = "block";
       resultBox.scrollIntoView({ behavior: "smooth" });
